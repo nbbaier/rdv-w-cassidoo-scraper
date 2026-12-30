@@ -2,21 +2,48 @@
 import "../styles/global.css";
 
 interface Props {
+  /** Search and social description. Defaults to the site description. */
+  description?: string;
+  /** Title for social previews, without the site name. Defaults to `title`. */
+  socialTitle?: string;
   title: string;
+  type?: "article" | "website";
 }
 
-const { title } = Astro.props;
+const SITE_NAME = "Cassidoo's Interview Questions";
+const {
+  description = "An unofficial, searchable archive of the weekly interview questions from Cassidy Williams' newsletter.",
+  socialTitle,
+  title,
+  type = "website",
+} = Astro.props;
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL("/og.png", Astro.site);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta content="Cassidoo's Interview Questions" name="description">
+    <meta content={description} name="description">
     <meta content="width=device-width" name="viewport">
     <link href="/favicon.svg" rel="icon" type="image/svg+xml">
+    <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <meta content={Astro.generator} name="generator">
     <title>{title}</title>
+    <meta content={SITE_NAME} property="og:site_name">
+    <meta content={socialTitle ?? title} property="og:title">
+    <meta content={description} property="og:description">
+    <meta content={type} property="og:type">
+    <meta content={pageUrl} property="og:url">
+    <meta content={imageUrl} property="og:image">
+    <meta content="1200" property="og:image:width">
+    <meta content="630" property="og:image:height">
+    <meta
+      content="Cassidoo's Interview Questions, an unofficial archive"
+      property="og:image:alt"
+    >
+    <meta content="summary_large_image" name="twitter:card">
   </head>
   <body class="min-h-screen font-sans bg-slate-50 text-slate-900">
     <div class="py-8 px-4 mx-auto max-w-3xl">

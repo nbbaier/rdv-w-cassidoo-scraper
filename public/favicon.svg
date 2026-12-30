@@ -1,0 +1,12 @@
+<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <title>Cassidoo's Interview Questions</title>
+  <rect fill="#4f46e5" height="32" rx="7" width="32" />
+  <path
+    d="M11.4 12a4.6 4.6 0 1 1 7.2 3.8c-1.5 1-2.6 1.9-2.6 3.7"
+    fill="none"
+    stroke="#fff"
+    stroke-linecap="round"
+    stroke-width="3"
+  />
+  <circle cx="16" cy="24.6" fill="#fff" r="1.9" />
+</svg>

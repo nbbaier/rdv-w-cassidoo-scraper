@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import { Icon } from "astro-icon/components";
 import Layout from "../../layouts/Layout.astro";
+import { excerptText } from "../../lib/excerpt";
 import { topicLabel } from "../../lib/topic-labels";
 
 export async function getStaticPaths() {
@@ -33,9 +34,23 @@ const date = new Date(question.data.date).toLocaleDateString("en-US", {
 // date-based identity and render nothing for absent Topics.
 const { title } = question.data;
 const topics = question.data.topics ?? [];
+
+// The opening of the question, cut at a word boundary, for search results and
+// link previews.
+const DESCRIPTION_LENGTH = 160;
+const fullText = excerptText(question.body ?? "");
+const description =
+  fullText.length > DESCRIPTION_LENGTH
+    ? `${fullText.slice(0, DESCRIPTION_LENGTH).replace(/\s+\S*$/u, "")}…`
+    : fullText;
 ---
 
-<Layout title={`${title ?? question.id} - Cassidoo's Interview Questions`}>
+<Layout
+  description={description}
+  socialTitle={title ?? `Interview question from ${date}`}
+  title={`${title ?? question.id} - Cassidoo's Interview Questions`}
+  type="article"
+>
   <div
     class="max-w-none rounded-xl border shadow bg-card text-card-foreground prose prose-slate"
   >
