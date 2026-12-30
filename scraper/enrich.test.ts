@@ -141,13 +141,24 @@ describe("byte-preserving metadata extension", () => {
       "2018-01-22",
       "2018-07-16",
     ];
-    const originals = await Promise.all(
-      ids.map((id) =>
-        Bun.file(
-          new URL(`../src/content/questions/${id}.md`, import.meta.url)
-        ).text()
+    // The live files carry enrichment metadata since the backfill. Strip it from
+    // the frontmatter so the fixture starts from the unenriched repair.
+    const unenriched = (raw: string) => {
+      const end = raw.indexOf("\n---", 3) + 1;
+      return (
+        raw.slice(0, end).replace(/^(?:title|topics):.*\n/gmu, "") +
+        raw.slice(end)
+      );
+    };
+    const originals = (
+      await Promise.all(
+        ids.map((id) =>
+          Bun.file(
+            new URL(`../src/content/questions/${id}.md`, import.meta.url)
+          ).text()
+        )
       )
-    );
+    ).map(unenriched);
     await Promise.all(
       ids.map((id, index) =>
         Bun.write(join(options.directory, `${id}.md`), originals[index])
