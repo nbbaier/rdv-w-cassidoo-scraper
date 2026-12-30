@@ -80,13 +80,10 @@ const imageUrl = new URL("/og.png", Astro.site);
       <main>
         <slot />
       </main>
-      <footer
-        class="pt-8 mt-16 text-sm text-center border-t border-slate-200 text-slate-500"
-      >
-        <p>
+      <footer>
+        <p class="footer-credit">
           Unofficial archive. All content &copy;{" "}
           <a
-            class="hover:text-indigo-600"
             href="https://cassidoo.co/"
             rel="noopener noreferrer"
             target="_blank"
@@ -94,11 +91,26 @@ const imageUrl = new URL("/og.png", Astro.site);
           >
           &mdash;
           <a
-            class="hover:text-indigo-600"
             href="https://buttondown.com/cassidoo"
             rel="noopener noreferrer"
             target="_blank"
             >subscribe to the newsletter</a
+          >.
+        </p>
+        <p class="footer-maintainer">
+          Built by{" "}
+          <a
+            href="https://nicobaier.com"
+            rel="noopener noreferrer"
+            target="_blank"
+            >Nico Baier</a
+          >{" "}
+          &middot;{" "}
+          <a
+            href="https://github.com/nbbaier/rdv-w-cassidoo-scraper"
+            rel="noopener noreferrer"
+            target="_blank"
+            >source on GitHub</a
           >.
         </p>
       </footer>

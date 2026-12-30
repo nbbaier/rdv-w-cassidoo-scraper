@@ -166,10 +166,30 @@ body {
     );
     transform: rotate(-2deg);
   }
-  & :where(header p) a {
+  & :where(header p, footer) a {
     color: var(--highlight);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  & footer {
+    padding-top: 1.5rem;
+    margin-top: 3.5rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--muted);
+    text-align: center;
+    border-top: 1px dashed var(--muted);
+  }
+  & footer .footer-credit::before {
+    color: var(--highlight);
+    content: "✷ ";
+  }
+  & footer .footer-maintainer {
+    margin-top: 0.35rem;
+    font-size: 0.8125rem;
+  }
+  & footer a:hover {
+    color: var(--ink);
   }
   &
     :is(
