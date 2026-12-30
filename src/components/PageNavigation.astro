@@ -20,7 +20,7 @@ const { bottom = false, totalPages } = Astro.props;
 >
   <button
     aria-label="Previous page"
-    class="grid h-9 w-10 place-items-center disabled:pointer-events-none disabled:opacity-50"
+    class="sketch-control grid h-9 w-10 place-items-center disabled:pointer-events-none disabled:opacity-50"
     data-prev
     disabled
     id={bottom ? undefined : "prev-page-btn"}
@@ -29,7 +29,7 @@ const { bottom = false, totalPages } = Astro.props;
     <Icon class="size-4" name="lucide:chevron-left" />
   </button>
   <label
-    class="page-field grid h-9 w-20 cursor-text grid-cols-[1fr_auto_1fr] items-center text-center tabular-nums"
+    class="page-field sketch-control grid h-9 w-20 cursor-text grid-cols-[1fr_auto_1fr] items-center text-center tabular-nums"
   >
     <input
       aria-label="Page number"
@@ -47,7 +47,7 @@ const { bottom = false, totalPages } = Astro.props;
   </label>
   <button
     aria-label="Next page"
-    class="grid h-9 w-10 place-items-center disabled:pointer-events-none disabled:opacity-50"
+    class="sketch-control grid h-9 w-10 place-items-center disabled:pointer-events-none disabled:opacity-50"
     data-next
     disabled={totalPages <= 1}
     id={bottom ? undefined : "next-page-btn"}
