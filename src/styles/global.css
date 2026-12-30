@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource/caveat-brush";
+@import "@fontsource-variable/figtree";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -114,7 +116,218 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
+}
+
+body {
+  --paper: #e1f7eb;
+  --ink: #163833;
+  --muted: #455956;
+  --highlight: #90326b;
+  --surface: #fffefa;
+  --line: var(--ink);
+  --round: 12px;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-family: "Figtree Variable", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  background-image:
+    linear-gradient(#87bdaa44 1px, transparent 1px),
+    linear-gradient(90deg, #87bdaa44 1px, transparent 1px);
+  background-size: 22px 22px;
+  & > .archive {
+    max-width: 960px;
+    padding-inline: clamp(1rem, 4vw, 3rem);
+  }
+  & header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+  & header svg {
+    width: 22%;
+    filter: drop-shadow(3px 0 white) drop-shadow(-3px 0 white)
+      drop-shadow(0 3px white) drop-shadow(0 -3px white)
+      drop-shadow(3px 5px var(--ink));
+    transform: rotate(-22deg);
+  }
+  & header h1 {
+    width: fit-content;
+    margin-bottom: 16px;
+    font:
+      400 clamp(27px, 7vw, 72px) / 1 "Caveat Brush",
+      cursive;
+    text-shadow: 2px 2px white;
+    background: linear-gradient(
+      178deg,
+      transparent 66%,
+      #ffeb66 66% 95%,
+      transparent 95%
+    );
+    transform: rotate(-2deg);
+  }
+  & :where(header p) a {
+    color: var(--highlight);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  &
+    :is(
+      footer,
+      .text-slate-600,
+      .text-slate-500,
+      .text-muted-foreground,
+      .question-card-date,
+      .question-card-excerpt
+    ) {
+    color: var(--muted);
+  }
+  & :is(input, .page-field, button, .custom-select-dropdown, .bg-card) {
+    color: var(--ink);
+    background: var(--surface);
+    border-color: var(--line);
+    border-radius: var(--round);
+    box-shadow: none;
+  }
+  & :is(button, .option-item):hover {
+    color: var(--paper);
+    background: var(--ink);
+  }
+  & input::placeholder {
+    color: var(--muted);
+  }
+  & :focus-visible {
+    outline: 2px solid var(--highlight);
+    outline-offset: 2px;
+  }
+  & :is(button, input, .page-field, .bg-card) {
+    border: 2px solid;
+    box-shadow: 2px 2px var(--ink);
+  }
+  & .archive :is(input, .page-field, button) {
+    border-radius: 16px 9px 18px 7px;
+  }
+  & .page-field:focus-within {
+    outline: 2px solid var(--highlight);
+    outline-offset: 2px;
+  }
+  & .archive .page-field input {
+    outline: none;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  & #questions-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+    gap: 30px 20px;
+    padding-top: 12px;
+  }
+  & :is(.question-card-link, .question-sheet) {
+    --tint: #ffb7d1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    &:is(.question-card-link:nth-child(4n + 2), [data-note="1"]) {
+      --tint: #a7e8ff;
+    }
+    &:is(.question-card-link:nth-child(4n + 3), [data-note="2"]) {
+      --tint: #ffe38b;
+    }
+    &:is(.question-card-link:nth-child(4n), [data-note="3"]) {
+      --tint: #b5edc8;
+    }
+    & .question-card-date {
+      padding-bottom: 2px;
+      font: 12px / 1.6 var(--mono);
+      border-bottom: 1px dashed;
+    }
+    & time::before {
+      color: var(--highlight);
+      content: "✷ ";
+    }
+    & .question-card-topics span {
+      padding: 4px 10px;
+      font: 12px var(--mono);
+      color: var(--ink);
+      background: #ffffff99;
+      border: 1px solid;
+    }
+  }
+  & :is(.question-card-link > div, .question-sheet) {
+    position: relative;
+    background: color-mix(in srgb, var(--tint) 54%, white);
+    border: 2px solid;
+    border-radius: 3px 3px 28px 3px;
+    box-shadow: 4px 4px var(--ink);
+    &::before {
+      position: absolute;
+      top: -12px;
+      right: 8%;
+      width: 82px;
+      height: 24px;
+      content: "";
+      background:
+        repeating-linear-gradient(45deg, #ffffffad 0 6px, #ffffff44 6px 12px),
+        var(--tint);
+      border: 1px solid #291e4944;
+      transform: rotate(5deg);
+    }
+  }
+  & .question-card-link {
+    & .question-card-title {
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    &:where(:hover) .question-card-title {
+      color: var(--highlight);
+    }
+    & > div {
+      height: 100%;
+    }
+    &:nth-child(even) > div::before {
+      transform: rotate(-6deg);
+    }
+    &:hover > div {
+      box-shadow: 6px 7px var(--ink);
+      transform: translate(-2px, -3px);
+    }
+    & .p-6 {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 22px;
+    }
+    & .items-start {
+      flex-direction: column-reverse;
+      gap: 12px;
+    }
+    & time {
+      margin: 0;
+    }
+    & h2 {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    & .question-card-excerpt {
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+    & .question-card-topics {
+      margin-top: auto;
+    }
+  }
+  @media (max-width: 620px) {
+    & header svg {
+      position: absolute;
+      top: -20px;
+      right: 0;
+      width: 56px;
+    }
+    & header h1 {
+      font-size: clamp(23px, 7.6vw, 44px);
+    }
   }
 }

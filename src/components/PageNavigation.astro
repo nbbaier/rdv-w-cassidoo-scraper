@@ -1,0 +1,58 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  bottom?: boolean;
+  totalPages: number;
+}
+
+const { bottom = false, totalPages } = Astro.props;
+---
+
+<nav
+  aria-label={bottom ? "Pages below questions" : "Pages above questions"}
+  data-pagination
+  hidden={bottom && totalPages <= 1}
+  class:list={[
+    "flex items-center justify-center gap-2 text-sm",
+    bottom && "pt-4",
+  ]}
+>
+  <button
+    aria-label="Previous page"
+    class="grid h-9 w-10 place-items-center disabled:pointer-events-none disabled:opacity-50"
+    data-prev
+    disabled
+    id={bottom ? undefined : "prev-page-btn"}
+    type="button"
+  >
+    <Icon class="size-4" name="lucide:chevron-left" />
+  </button>
+  <label
+    class="page-field grid h-9 w-20 cursor-text grid-cols-[1fr_auto_1fr] items-center text-center tabular-nums"
+  >
+    <input
+      aria-label="Page number"
+      class="h-full w-full min-w-0 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      id={bottom ? undefined : "page-input"}
+      max={Math.max(totalPages, 1)}
+      min="1"
+      type="number"
+      value="1"
+    >
+    <span aria-hidden="true">/</span>
+    <span data-total id={bottom ? undefined : "total-pages-display"}
+      >{Math.max(totalPages, 1)}</span
+    >
+  </label>
+  <button
+    aria-label="Next page"
+    class="grid h-9 w-10 place-items-center disabled:pointer-events-none disabled:opacity-50"
+    data-next
+    disabled={totalPages <= 1}
+    id={bottom ? undefined : "next-page-btn"}
+    type="button"
+  >
+    <Icon class="size-4" name="lucide:chevron-right" />
+  </button>
+</nav>

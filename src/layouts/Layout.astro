@@ -1,4 +1,5 @@
 ---
+import Envelope from "../assets/envelope.svg";
 import "../styles/global.css";
 
 interface Props {
@@ -45,24 +46,25 @@ const imageUrl = new URL("/og.png", Astro.site);
     >
     <meta content="summary_large_image" name="twitter:card">
   </head>
-  <body class="min-h-screen font-sans bg-slate-50 text-slate-900">
-    <div class="py-8 px-4 mx-auto max-w-3xl">
-      <header class="mb-12 text-center">
-        <h1 class="mb-2 text-4xl font-bold text-slate-900">
-          <a class="transition-colors hover:text-indigo-600" href="/">
-            Cassidoo's Interview Questions
-          </a>
-        </h1>
-        <p class="text-slate-600">
-          A collection of weekly interview questions from{" "}
-          <a
-            class="text-indigo-600 hover:underline"
-            href="https://cassidoo.co/newsletter/"
-            rel="noopener noreferrer"
-            target="_blank"
-            >cassidoo's newsletter</a
-          >.
-        </p>
+  <body class="min-h-screen">
+    <div class="archive mx-auto py-8">
+      <header>
+        <div>
+          <h1>
+            <a href="/">
+              Cassidoo’s
+              <br>
+              Interview Questions
+            </a>
+          </h1>
+          <p>
+            A weekly puzzle from{" "}
+            <a href="https://cassidoo.co/newsletter/">
+              Cassidy Williams’ newsletter ↗
+            </a>
+          </p>
+        </div>
+        <Envelope aria-hidden="true" />
       </header>
       <main>
         <slot />
