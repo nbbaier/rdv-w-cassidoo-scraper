@@ -83,9 +83,7 @@ const description =
 
   <article class="question-sheet" data-note={noteIndex}>
     <time class="question-card-date" datetime={question.id}>{date}</time>
-    {title && (
-      <h1 class="text-xl font-extrabold tracking-[-0.03em]">{title}</h1>
-    )}
+    {title && <h1>{title}</h1>}
     {topics.length > 0 && (
       <div class="question-card-topics flex flex-wrap gap-1.5">
         {topics.map((topic) => (
@@ -154,6 +152,12 @@ const description =
   .question-sheet time {
     display: inline-block;
     color: var(--muted);
+  }
+  .question-sheet h1 {
+    font-size: clamp(1.25rem, 0.95rem + 1.28vw, 1.625rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
   }
   .question-sheet h1,
   .question-card-topics {

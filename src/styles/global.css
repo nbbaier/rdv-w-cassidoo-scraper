@@ -5,76 +5,13 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
   --color-border: var(--border);
-  --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.13 0.028 261.692);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.13 0.028 261.692);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.13 0.028 261.692);
-  --primary: oklch(0.21 0.034 264.665);
-  --primary-foreground: oklch(0.985 0.002 247.839);
-  --secondary: oklch(0.967 0.003 264.542);
-  --secondary-foreground: oklch(0.21 0.034 264.665);
-  --muted: oklch(0.967 0.003 264.542);
-  --muted-foreground: oklch(0.551 0.027 264.364);
-  --accent: oklch(0.967 0.003 264.542);
-  --accent-foreground: oklch(0.21 0.034 264.665);
-  --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.928 0.006 264.531);
-  --input: oklch(0.928 0.006 264.531);
   --ring: oklch(0.707 0.022 261.325);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0.002 247.839);
-  --sidebar-foreground: oklch(0.13 0.028 261.692);
-  --sidebar-primary: oklch(0.21 0.034 264.665);
-  --sidebar-primary-foreground: oklch(0.985 0.002 247.839);
-  --sidebar-accent: oklch(0.967 0.003 264.542);
-  --sidebar-accent-foreground: oklch(0.21 0.034 264.665);
-  --sidebar-border: oklch(0.928 0.006 264.531);
-  --sidebar-ring: oklch(0.707 0.022 261.325);
 }
 
 .dark {
@@ -96,19 +33,6 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.21 0.034 264.665);
-  --sidebar-foreground: oklch(0.985 0.002 247.839);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0.002 247.839);
-  --sidebar-accent: oklch(0.278 0.033 256.848);
-  --sidebar-accent-foreground: oklch(0.985 0.002 247.839);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
 @layer base {
@@ -133,200 +57,240 @@ body {
     linear-gradient(#87bdaa44 1px, transparent 1px),
     linear-gradient(90deg, #87bdaa44 1px, transparent 1px);
   background-size: 22px 22px;
-  & > .archive {
-    max-width: 960px;
-    padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+.archive {
+  max-width: 960px;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.archive > header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.archive > header svg {
+  width: 22%;
+  filter: drop-shadow(3px 0 white) drop-shadow(-3px 0 white)
+    drop-shadow(0 3px white) drop-shadow(0 -3px white)
+    drop-shadow(3px 5px var(--ink));
+  transform: rotate(-22deg);
+}
+
+.archive > header h1 {
+  width: fit-content;
+  margin-bottom: 22px;
+  font:
+    400 clamp(27px, 7vw, 72px) / 1 "Caveat Brush",
+    cursive;
+  text-shadow: 2px 2px white;
+  background: linear-gradient(
+    178deg,
+    transparent 66%,
+    #ffeb66 66% 95%,
+    transparent 95%
+  );
+  transform: rotate(-2deg);
+}
+
+:where(.archive > header p, .archive > footer) a {
+  color: var(--highlight);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.archive > footer {
+  padding-top: 1.5rem;
+  margin-top: 3.5rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: center;
+  border-top: 1px dashed var(--muted);
+}
+
+.archive > footer .footer-credit::before {
+  color: var(--highlight);
+  content: "✷ ";
+}
+
+.archive > footer .footer-maintainer {
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+}
+
+.archive > footer a:hover {
+  color: var(--ink);
+}
+
+.sketch-control {
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 16px 9px 18px 7px;
+  box-shadow: 2px 2px var(--ink);
+}
+
+.sketch-control::placeholder {
+  color: var(--muted);
+}
+
+button.sketch-control:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.page-field:focus-within {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+.page-field input {
+  outline: none;
+  background: transparent;
+}
+
+.custom-select-dropdown {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+}
+
+.option-item {
+  border-radius: 6px;
+}
+
+.option-item:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+#questions-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 30px 20px;
+  padding-top: 12px;
+}
+
+:is(.question-card-link, .question-sheet) {
+  --tint: #ffb7d1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  &:is(.question-card-link:nth-child(4n + 2), [data-note="1"]) {
+    --tint: #a7e8ff;
   }
-  & header {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 2rem;
+  &:is(.question-card-link:nth-child(4n + 3), [data-note="2"]) {
+    --tint: #ffe38b;
   }
-  & header svg {
-    width: 22%;
-    filter: drop-shadow(3px 0 white) drop-shadow(-3px 0 white)
-      drop-shadow(0 3px white) drop-shadow(0 -3px white)
-      drop-shadow(3px 5px var(--ink));
-    transform: rotate(-22deg);
+  &:is(.question-card-link:nth-child(4n), [data-note="3"]) {
+    --tint: #b5edc8;
   }
-  & header h1 {
-    width: fit-content;
-    margin-bottom: 16px;
-    font:
-      400 clamp(27px, 7vw, 72px) / 1 "Caveat Brush",
-      cursive;
-    text-shadow: 2px 2px white;
-    background: linear-gradient(
-      178deg,
-      transparent 66%,
-      #ffeb66 66% 95%,
-      transparent 95%
-    );
-    transform: rotate(-2deg);
+}
+
+:is(.question-card, .question-sheet) {
+  position: relative;
+  background: color-mix(in srgb, var(--tint) 54%, white);
+  border: 2px solid;
+  border-radius: 3px 3px 28px 3px;
+  box-shadow: 4px 4px var(--ink);
+  &::before {
+    position: absolute;
+    top: -12px;
+    right: 8%;
+    width: 82px;
+    height: 24px;
+    content: "";
+    background:
+      repeating-linear-gradient(45deg, #ffffffad 0 6px, #ffffff44 6px 12px),
+      var(--tint);
+    border: 1px solid #291e4944;
+    transform: rotate(5deg);
   }
-  & :where(header p) a {
-    color: var(--highlight);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+}
+
+.question-card-date {
+  padding-bottom: 2px;
+  font: 12px / 1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px dashed;
+}
+
+.question-card-date::before {
+  color: var(--highlight);
+  content: "✷ ";
+}
+
+.question-card-topics span {
+  padding: 4px 10px;
+  font: 12px var(--mono);
+  color: var(--ink);
+  background: #ffffff99;
+  border: 1px solid;
+}
+
+.question-card {
+  height: 100%;
+}
+
+.question-card-link:nth-child(even) .question-card::before {
+  transform: rotate(-6deg);
+}
+
+.question-card-link:hover .question-card {
+  box-shadow: 6px 7px var(--ink);
+  transform: translate(-2px, -3px);
+}
+
+.question-card-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px;
+}
+
+.question-card-title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+}
+
+.question-card-link:where(:hover) .question-card-title {
+  color: var(--highlight);
+}
+
+.question-card-excerpt {
+  margin-bottom: 18px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.question-card-excerpt.excerpt-titled {
+  font-size: 0.875rem;
+}
+
+.question-card-excerpt.excerpt-untitled {
+  font-size: 1rem;
+}
+
+@media (max-width: 620px) {
+  .archive > header svg {
+    position: absolute;
+    top: -20px;
+    right: 0;
+    width: 56px;
   }
-  &
-    :is(
-      footer,
-      .text-slate-600,
-      .text-slate-500,
-      .text-muted-foreground,
-      .question-card-date,
-      .question-card-excerpt
-    ) {
-    color: var(--muted);
-  }
-  & :is(input, .page-field, button, .custom-select-dropdown, .bg-card) {
-    color: var(--ink);
-    background: var(--surface);
-    border-color: var(--line);
-    border-radius: var(--round);
-    box-shadow: none;
-  }
-  & :is(button, .option-item):hover {
-    color: var(--paper);
-    background: var(--ink);
-  }
-  & input::placeholder {
-    color: var(--muted);
-  }
-  & :focus-visible {
-    outline: 2px solid var(--highlight);
-    outline-offset: 2px;
-  }
-  & :is(button, input, .page-field, .bg-card) {
-    border: 2px solid;
-    box-shadow: 2px 2px var(--ink);
-  }
-  & .archive :is(input, .page-field, button) {
-    border-radius: 16px 9px 18px 7px;
-  }
-  & .page-field:focus-within {
-    outline: 2px solid var(--highlight);
-    outline-offset: 2px;
-  }
-  & .archive .page-field input {
-    outline: none;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  & #questions-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
-    gap: 30px 20px;
-    padding-top: 12px;
-  }
-  & :is(.question-card-link, .question-sheet) {
-    --tint: #ffb7d1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    &:is(.question-card-link:nth-child(4n + 2), [data-note="1"]) {
-      --tint: #a7e8ff;
-    }
-    &:is(.question-card-link:nth-child(4n + 3), [data-note="2"]) {
-      --tint: #ffe38b;
-    }
-    &:is(.question-card-link:nth-child(4n), [data-note="3"]) {
-      --tint: #b5edc8;
-    }
-    & .question-card-date {
-      padding-bottom: 2px;
-      font: 12px / 1.6 var(--mono);
-      border-bottom: 1px dashed;
-    }
-    & time::before {
-      color: var(--highlight);
-      content: "✷ ";
-    }
-    & .question-card-topics span {
-      padding: 4px 10px;
-      font: 12px var(--mono);
-      color: var(--ink);
-      background: #ffffff99;
-      border: 1px solid;
-    }
-  }
-  & :is(.question-card-link > div, .question-sheet) {
-    position: relative;
-    background: color-mix(in srgb, var(--tint) 54%, white);
-    border: 2px solid;
-    border-radius: 3px 3px 28px 3px;
-    box-shadow: 4px 4px var(--ink);
-    &::before {
-      position: absolute;
-      top: -12px;
-      right: 8%;
-      width: 82px;
-      height: 24px;
-      content: "";
-      background:
-        repeating-linear-gradient(45deg, #ffffffad 0 6px, #ffffff44 6px 12px),
-        var(--tint);
-      border: 1px solid #291e4944;
-      transform: rotate(5deg);
-    }
-  }
-  & .question-card-link {
-    & .question-card-title {
-      line-height: 1.15;
-      color: var(--ink);
-    }
-    &:where(:hover) .question-card-title {
-      color: var(--highlight);
-    }
-    & > div {
-      height: 100%;
-    }
-    &:nth-child(even) > div::before {
-      transform: rotate(-6deg);
-    }
-    &:hover > div {
-      box-shadow: 6px 7px var(--ink);
-      transform: translate(-2px, -3px);
-    }
-    & .p-6 {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      padding: 22px;
-    }
-    & .items-start {
-      flex-direction: column-reverse;
-      gap: 12px;
-    }
-    & time {
-      margin: 0;
-    }
-    & h2 {
-      font-size: 23px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-    }
-    & .question-card-excerpt {
-      margin-bottom: 18px;
-      line-height: 1.55;
-    }
-    & .question-card-topics {
-      margin-top: auto;
-    }
-  }
-  @media (max-width: 620px) {
-    & header svg {
-      position: absolute;
-      top: -20px;
-      right: 0;
-      width: 56px;
-    }
-    & header h1 {
-      font-size: clamp(23px, 7.6vw, 44px);
-    }
+  .archive > header h1 {
+    font-size: clamp(23px, 7.6vw, 44px);
   }
 }

@@ -43,7 +43,7 @@ const showingRange =
   <div class="flex flex-col gap-2 mx-auto max-w-4xl sm:flex-row">
     <div class="relative sm:flex-1">
       <svg
-        class="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-muted-foreground"
+        class="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-(--muted)"
         fill="none"
         height="24"
         stroke="currentColor"
@@ -59,7 +59,7 @@ const showingRange =
         <path d="m21 21-4.3-4.3"></path>
       </svg>
       <input
-        class="file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input h-10 w-full min-w-0 rounded-md border px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive pl-10 bg-white"
+        class="sketch-control h-10 w-full min-w-0 py-1 pr-3 pl-10 text-base transition-[color,box-shadow] md:text-sm"
         id="search-input"
         placeholder="Search questions..."
         type="text"
@@ -70,7 +70,7 @@ const showingRange =
       <div class="relative flex-1 sm:flex-none sm:w-45">
         <div class="relative custom-select">
           <button
-            class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
+            class="sketch-control flex h-10 w-full items-center justify-between px-3 py-2 text-sm [&>span]:line-clamp-1"
             id="year-select-trigger"
             type="button"
           >
@@ -78,12 +78,12 @@ const showingRange =
             <Icon class="w-4 h-4 opacity-50" name="lucide:chevron-down" />
           </button>
           <div
-            class="hidden overflow-hidden absolute top-full z-50 mt-1 w-full rounded-md border shadow-md custom-select-dropdown min-w-32 bg-popover text-popover-foreground animate-in fade-in-80"
+            class="custom-select-dropdown hidden overflow-hidden absolute top-full z-50 mt-1 w-full min-w-32 animate-in fade-in-80"
             id="year-select-dropdown"
           >
             <div class="max-h-75 overflow-y-auto p-1">
               <div
-                class="flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm rounded-sm cursor-pointer outline-none select-none option-item hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+                class="option-item flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm cursor-pointer select-none"
                 data-value=""
               >
                 <span
@@ -95,7 +95,7 @@ const showingRange =
               </div>
               {years.map((year) => (
                 <div
-                  class="flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm rounded-sm cursor-pointer outline-none select-none option-item hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+                  class="option-item flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm cursor-pointer select-none"
                   data-value={year}
                 >
                   <span class="flex absolute left-2 justify-center items-center w-3.5 h-3.5">
@@ -114,7 +114,7 @@ const showingRange =
       <div class="relative flex-1 sm:flex-none sm:w-45">
         <div class="relative custom-select">
           <button
-            class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
+            class="sketch-control flex h-10 w-full items-center justify-between px-3 py-2 text-sm [&>span]:line-clamp-1"
             id="topic-select-trigger"
             type="button"
           >
@@ -122,12 +122,12 @@ const showingRange =
             <Icon class="w-4 h-4 opacity-50" name="lucide:chevron-down" />
           </button>
           <div
-            class="hidden overflow-hidden absolute top-full z-50 mt-1 w-full rounded-md border shadow-md custom-select-dropdown min-w-32 bg-popover text-popover-foreground animate-in fade-in-80"
+            class="custom-select-dropdown hidden overflow-hidden absolute top-full z-50 mt-1 w-full min-w-32 animate-in fade-in-80"
             id="topic-select-dropdown"
           >
             <div class="max-h-75 overflow-y-auto p-1">
               <div
-                class="flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm rounded-sm cursor-pointer outline-none select-none option-item hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+                class="option-item flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm cursor-pointer select-none"
                 data-value=""
               >
                 <span
@@ -139,7 +139,7 @@ const showingRange =
               </div>
               {topics.map((topic) => (
                 <div
-                  class="flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm rounded-sm cursor-pointer outline-none select-none option-item hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+                  class="option-item flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm cursor-pointer select-none"
                   data-value={topic}
                 >
                   <span class="flex absolute left-2 justify-center items-center w-3.5 h-3.5">
@@ -164,14 +164,14 @@ const showingRange =
   >
     <div class="flex gap-2 items-center">
       <label
-        class="hidden text-sm text-slate-600 sm:inline"
+        class="hidden text-sm text-(--muted) sm:inline"
         for="page-size-trigger"
       >
         Show:
       </label>
       <div class="relative custom-select min-w-20">
         <button
-          class="flex h-9 w-full items-center justify-between rounded-md border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 gap-2"
+          class="sketch-control flex h-9 w-full items-center justify-between gap-2 px-3 py-2 text-sm [&>span]:line-clamp-1"
           id="page-size-trigger"
           type="button"
         >
@@ -179,13 +179,13 @@ const showingRange =
           <Icon class="w-4 h-4 opacity-50" name="lucide:chevron-down" />
         </button>
         <div
-          class="hidden overflow-hidden absolute top-full z-50 mt-1 w-full rounded-md border shadow-md custom-select-dropdown min-w-16 bg-popover text-popover-foreground animate-in fade-in-80"
+          class="custom-select-dropdown hidden overflow-hidden absolute top-full z-50 mt-1 w-full min-w-16 animate-in fade-in-80"
           id="page-size-dropdown"
         >
           <div class="max-h-75 overflow-y-auto p-1">
             {[10, 25, 50, 100].map((size) => (
               <div
-                class="flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm rounded-sm cursor-pointer outline-none select-none option-item hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+                class="option-item flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm cursor-pointer select-none"
                 data-value={size}
               >
                 <span class="flex absolute left-2 justify-center items-center w-3.5 h-3.5">
@@ -200,7 +200,7 @@ const showingRange =
           </div>
         </div>
       </div>
-      <span class="hidden text-sm text-slate-600 sm:inline"> per page </span>
+      <span class="hidden text-sm text-(--muted) sm:inline"> per page </span>
     </div>
 
     <div
@@ -208,16 +208,16 @@ const showingRange =
     >
       <PageNavigation totalPages={initialPages} />
     </div>
-    <div class="text-sm text-slate-600 justify-self-end" id="showing-range">
+    <div class="text-sm text-(--muted) justify-self-end" id="showing-range">
       {`${showingRange} of ${totalItems}`}
     </div>
   </div>
 
   <!-- Questions List -->
-  <div class="flex flex-col gap-2" id="questions-list" tabindex="-1">
+  <div id="questions-list" tabindex="-1">
     {initialQuestions.map((question) => <QuestionCard question={question} />)}
   </div>
-  <div class="hidden py-12 text-center text-slate-500" id="no-results">
+  <div class="hidden py-12 text-center text-(--muted)" id="no-results">
     No questions found matching your search.
   </div>
 
