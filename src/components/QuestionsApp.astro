@@ -20,7 +20,9 @@ const { questions, years } = Astro.props;
 const initialPageSize = 10;
 const initialQuestions = questions.slice(0, initialPageSize);
 const totalItems = questions.length;
-const showingRange = `0-${Math.min(initialPageSize, totalItems)}`;
+// Matches the text the client script writes once it takes over.
+const showingRange =
+  totalItems === 0 ? "0-0" : `1-${Math.min(initialPageSize, totalItems)}`;
 ---
 
 <div class="mb-4 space-y-4" id="questions-app">
@@ -203,8 +205,7 @@ const showingRange = `0-${Math.min(initialPageSize, totalItems)}`;
       </div>
 
       <div class="hidden text-sm text-slate-600 sm:block" id="showing-range">
-        {showingRange}
-        of {totalItems}
+        {`${showingRange} of ${totalItems}`}
       </div>
     </div>
 
@@ -213,8 +214,7 @@ const showingRange = `0-${Math.min(initialPageSize, totalItems)}`;
       class="text-xs text-center text-slate-500 sm:hidden"
       id="showing-range-mobile"
     >
-      {showingRange}
-      of {totalItems} questions
+      {`${showingRange} of ${totalItems} questions`}
     </div>
   </div>
 
