@@ -1,0 +1,9 @@
+{
+  "name": "cassidoo-interview-archive",
+  "compatibility_date": "2026-12-01",
+  // Assets-only Worker: the Astro build is fully static, so there is no script.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

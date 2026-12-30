@@ -1,0 +1,4 @@
+# Pre-announcement: keep the archive out of search indexes until Cassidy has
+# seen it. Delete this file to allow indexing.
+/*
+  X-Robots-Tag: noindex
