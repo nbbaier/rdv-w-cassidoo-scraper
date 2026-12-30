@@ -33,15 +33,15 @@ Requests have a 60-second timeout covering headers and body and at most three at
 
 ## Deliberate reclassification
 
-[ADR 0004](adr/0004-persist-topic-abstentions.md) records the completed-abstention contract. Threshold, model, body, or vocabulary changes do not automatically reopen a stored `topics` field (including `[]`). Topic definitions remain frozen for this fix.
+[ADR 0004](adr/0004-persist-topic-abstentions.md) records the completed-abstention contract. Threshold, model, body, or vocabulary changes do not automatically reopen a stored `topics` field (including `[]`). This change preserved the Topic definitions, policy, and vocabulary revision.
 
 To revisit an abstention, prepare an isolated copy of the selected Questions with only their `topics: []` lines removed, then run a dry run there with the proposed settings and review the report before approving any archive writes. The CLI scans the repository's Question directory, so use a separate checkout for this preparation. Threshold changes can reuse cached scores; vocabulary/prompt changes invalidate those scores. After approval, explicitly remove the selected empty fields and fill them using the reviewed results. Existing nonempty Topics require a separately approved manual migration; the enrichment pass never replaces them. Editing a Question body alone also leaves its stored metadata intact.
 
-For the initial transition, the 37 legacy missing Topic fields match successful zero-Topic results at 0.6 in `docs/research/enrichment-dry-run/results.json`, with matching body hashes. Prepare a frontmatter-only patch from that evidence and obtain approval before committing it; do not score the legacy files again. Until that patch lands alongside this code, those missing fields are still pending and a cold weekly run can still rescore them.
+The initial transition added `topics: []` to 36 Questions in the same change as this behavior. For 34, the bodies matched successful zero-Topic results at 0.6 in `docs/research/enrichment-dry-run/results.json`. The named exceptions, 2017-12-18 and 2019-01-07, retained their corrected bodies and the latter's new Title from #26; the maintainer approved both with no Topics in that review. The manually assigned `math` Topic on 2020-03-31 was preserved. This was a reviewed frontmatter-only migration with no new inference. Missing fields on future Questions remain pending and eligible for retry.
 
 ## Write checkpoint and automation
 
-**Status, 2026-12-30:** the maintainer reviewed the [dry run](research/enrichment-dry-run/review-packet.md) and every proposed Title, and approved threshold 0.6. The backfill is written and weekly enrichment is enabled. The rest of this section is the procedure that was followed, and applies again to any future re-backfill after a vocabulary or threshold change.
+**Status, 2026-12-30:** the maintainer reviewed the [dry run](research/enrichment-dry-run/review-packet.md) and every proposed Title, and approved threshold 0.6. The backfill is written and weekly enrichment is enabled. The rest of this section records the original backfill procedure. Future vocabulary or threshold changes follow [Deliberate reclassification](#deliberate-reclassification); they do not reopen stored Topic fields automatically.
 
 **Stop before the full write backfill until the maintainer reviews the corpus dry run, candidate definitions, Title quality, zero/ambiguous cases and threshold, and explicitly approves writing.** The approved command then sets both `DRY_RUN=0` and the reviewed `TOPIC_THRESHOLD`; there is no write-mode threshold default. Do not run that command as part of preparing the review.
 

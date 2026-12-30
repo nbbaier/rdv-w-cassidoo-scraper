@@ -20,6 +20,7 @@ A short human-written-quality summary of a Question, added during Enrichment (no
 
 **Topic**:
 A descriptor of a subject or data structure central to a Question, or an algorithmic technique explicitly requested or central rather than merely one possible solution (e.g. strings, recursion). Drawn from a controlled vocabulary and assigned during Enrichment; a Question may have up to three Topics or none when confidence is low.
+Stored states: missing `topics` means pending enrichment; `topics: []` means successfully scored with no Topic accepted. An existing Topic array, including `[]`, is preserved until a deliberate reviewed migration.
 _Avoid_: tag, category, label
 
 **Number**:

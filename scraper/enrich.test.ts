@@ -370,6 +370,47 @@ describe("independent enrichment and checkpoints", () => {
     expect(readDocument(await Bun.file(path).text()).data.topics).toEqual([]);
   });
 
+  it.each(["partial", "malformed"])(
+    "%s scores leave Topics pending and are retried",
+    async (kind) => {
+      const { options, path } = await fixture();
+      const answers = Object.fromEntries(
+        TOPIC_IDS.filter(
+          (topic) => kind !== "partial" || topic !== "strings"
+        ).map((topic) => [topic, { noul: 0.1, type: "noul" }])
+      );
+      if (kind === "malformed") {
+        Object.assign(answers.strings, { noul: "0.1" });
+      }
+      const first = await enrich({
+        ...options,
+        dryRun: false,
+        transport: (spec) =>
+          Promise.resolve({
+            response: spec.field === "title" ? TITLE : { answers },
+            retries: 0,
+          }),
+      });
+      expect(first.summary.failed).toBe(1);
+      expect(first.rows[0].fields.topics).toBeUndefined();
+      expect(
+        Object.hasOwn(readDocument(await Bun.file(path).text()).data, "topics")
+      ).toBe(false);
+      const calls: string[] = [];
+      const retry = await enrich({
+        ...options,
+        dryRun: false,
+        transport: (spec) => {
+          calls.push(spec.field);
+          return Promise.resolve({ response: clef({}), retries: 0 });
+        },
+      });
+      expect(calls).toEqual(["topics"]);
+      expect(retry.summary.failed).toBe(0);
+      expect(readDocument(await Bun.file(path).text()).data.topics).toEqual([]);
+    }
+  );
+
   it.each(
     [
       null,
