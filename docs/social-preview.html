@@ -3,6 +3,10 @@
   Source for public/og.png, the image shown when a link to the archive is
   shared. To regenerate: open this file in a browser at 1200 x 630 and save a
   screenshot of the page as public/og.png.
+
+  The look is a nod to the newsletter's own preview image (monospace type on
+  white, scattered coloured marks), with question marks in place of its
+  crosses.
 -->
 <html lang="en">
   <head>
@@ -14,65 +18,96 @@
         margin: 0;
       }
       body {
-        display: flex;
-        flex-direction: column;
+        position: relative;
         width: 1200px;
         height: 630px;
-        padding: 60px 88px 68px;
         overflow: hidden;
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        color: #0f172a;
-        background: #f8fafc;
-        border-top: 16px solid #4f46e5;
+        font-family: Menlo, Consolas, monospace;
+        color: #111;
+        background: #fff;
       }
-      svg {
-        width: 80px;
-        height: 80px;
+      .mark {
+        position: absolute;
+        font-size: 58px;
+        font-weight: 700;
+        line-height: 1;
+        transform: translate(-50%, -50%);
+      }
+      main {
+        position: absolute;
+        top: 194px;
+        left: 84px;
+      }
+      .line {
+        display: table;
+        padding: 0 14px;
+        background: #fff;
       }
       h1 {
-        margin-top: 44px;
-        font-size: 76px;
-        font-weight: 700;
-        line-height: 1.08;
-        letter-spacing: -0.02em;
+        font-size: 82px;
+        font-weight: 400;
+        line-height: 1.22;
+        letter-spacing: -0.01em;
       }
       p {
-        max-width: 900px;
-        margin-top: 28px;
-        font-size: 34px;
-        line-height: 1.35;
-        color: #475569;
-      }
-      footer {
-        margin-top: auto;
-        font-size: 26px;
-        color: #64748b;
+        margin-top: 26px;
+        font-size: 38px;
+        line-height: 1.5;
+        color: #8a8a8a;
       }
     </style>
   </head>
   <body>
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 32 32"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <rect fill="#4f46e5" height="32" rx="7" width="32" />
-      <path
-        d="M11.4 12a4.6 4.6 0 1 1 7.2 3.8c-1.5 1-2.6 1.9-2.6 3.7"
-        fill="none"
-        stroke="#fff"
-        stroke-linecap="round"
-        stroke-width="3"
-      />
-      <circle cx="16" cy="24.6" fill="#fff" r="1.9" />
-    </svg>
-    <h1>Cassidoo's Interview Questions</h1>
-    <p>
-      Every weekly interview question from Cassidy Williams' newsletter,
-      searchable and sorted by topic.
-    </p>
-    <footer>
-      Unofficial archive &middot; questions &copy; Cassidy Williams
-    </footer>
+    <main>
+      <h1>
+        <span class="line">cassidoo's interview</span>
+        <span class="line">questions</span>
+      </h1>
+      <p><span class="line">an unofficial, searchable archive</span></p>
+    </main>
+    <script>
+      "use strict";
+      const colors = [
+        "#e8eaf6",
+        "#4caf50",
+        "#ec407a",
+        "#e6b93c",
+        "#c8c8c8",
+        "#3d8fd6",
+      ];
+      const columnGap = 138;
+      const rowGap = 106;
+      const reach = { x: 22, y: 24 };
+      const lines = [...document.querySelectorAll(".line")].map((line) =>
+        line.getBoundingClientRect()
+      );
+      for (let row = 0; row < 6; row += 1) {
+        const offset = row % 2 === 0 ? 0 : columnGap / 2;
+        for (let column = 0; column < 10; column += 1) {
+          const mark = document.createElement("span");
+          mark.className = "mark";
+          mark.textContent = "?";
+          mark.style.left = `${56 + offset + column * columnGap}px`;
+          mark.style.top = `${44 + row * rowGap}px`;
+          mark.style.color = colors[(column + row * 4) % colors.length];
+          document.body.prepend(mark);
+          // Drop marks that would sit behind the text. The glyph is smaller
+          // than its box, so measure from the centre of the mark.
+          const box = mark.getBoundingClientRect();
+          const x = box.left + box.width / 2;
+          const y = box.top + box.height / 2;
+          const crowdsText = lines.some(
+            (line) =>
+              x + reach.x > line.left &&
+              x - reach.x < line.right &&
+              y + reach.y > line.top &&
+              y - reach.y < line.bottom
+          );
+          if (crowdsText) {
+            mark.remove();
+          }
+        }
+      }
+    </script>
   </body>
 </html>
