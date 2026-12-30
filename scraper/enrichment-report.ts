@@ -57,7 +57,7 @@ export function renderReport(report: Report): string {
   );
   for (const row of rows.filter((item) => item.review.length > 0)) {
     lines.push(
-      `| [${row.id}](../../../src/content/questions/${row.id}.md) | ${cell(row.title ?? "absent")} | ${row.topics?.join(", ") || "absent"} | ${row.review.join(", ")} |`
+      `| [${row.id}](../../../src/content/questions/${row.id}.md) | ${cell(row.title ?? "absent")} | ${row.topics === undefined ? "absent" : row.topics.join(", ") || "none"} | ${row.review.join(", ")} |`
     );
   }
   lines.push("", "## Failures", "");

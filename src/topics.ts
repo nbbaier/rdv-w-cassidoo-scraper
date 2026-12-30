@@ -74,7 +74,6 @@ export function validTitle(value: unknown): value is string {
 export function validTopics(value: unknown): value is Topic[] {
   return (
     Array.isArray(value) &&
-    value.length >= 1 &&
     value.length <= 3 &&
     new Set(value).size === value.length &&
     value.every(

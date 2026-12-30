@@ -63,12 +63,12 @@ Single-step pipeline driven by Buttondown's RSS feed (see [docs/adr/0001-rss-onl
 
 ### Enrichment
 
-`bun run enrich` (`scraper/enrich.ts`) is independent of the scraper and idempotent (ADRs [0002](docs/adr/0002-enrichment-as-separate-idempotent-pass.md) and [0003](docs/adr/0003-clef-topics-and-haiku-titles.md); operations in [docs/enrichment.md](docs/enrichment.md)):
+`bun run enrich` (`scraper/enrich.ts`) is independent of the scraper and idempotent (ADRs [0002](docs/adr/0002-enrichment-as-separate-idempotent-pass.md) and [0003](docs/adr/0003-clef-topics-and-haiku-titles.md), amended by [0004](docs/adr/0004-persist-topic-abstentions.md); operations in [docs/enrichment.md](docs/enrichment.md)):
 
 - Topics come from Cloudflare Clef (`@cf/cloudflare/clef`), scored against the vocabulary in `src/topics.ts` and kept at or above a threshold (0.6 in production). Titles come from Claude Haiku 5.5 (`claude-haiku-5-5`). Both are direct HTTP requests, with no provider SDK.
 - It fills a missing `title` or `topics` field and never replaces an existing one or touches the body. To change a title, edit it; deleting it only makes the next run write a new one.
-- Both fields stay optional. A question with no Topic above the threshold stays untagged, and the UI handles a missing title or topics.
-- Responses are cached under `.cache/enrichment/responses`, keyed by the body, the prompt and the Topic definitions. Changing a definition in `src/topics.ts` therefore invalidates every cached score.
+- Both fields stay optional. A successful score with no Topic above the threshold writes `topics: []` and stays untagged. Missing `topics` means pending; an empty array is completed and is never rescored, even with a cold response cache. Provider failures leave the field missing for a later retry. The UI handles missing titles and missing/empty topics.
+- Responses are cached under `.cache/enrichment/responses`, keyed by the body, the prompt and the Topic definitions. Changing a definition in `src/topics.ts` therefore invalidates every cached score. Definitions are frozen unless deliberately revised. Stored Topics (including `[]`) are preserved across threshold, vocabulary, model, and body changes; reclassification requires an explicit reviewed migration, not automatic weekly rescoring.
 - Credentials: `ANTHROPIC_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, from `.env` locally and Actions secrets in CI. Never print them.
 
 ### Frontend
@@ -87,7 +87,7 @@ Single-step pipeline driven by Buttondown's RSS feed (see [docs/adr/0001-rss-onl
 - **Fonts**: Caveat Brush (masthead) and Figtree Variable (everything else), self-hosted from the `@fontsource/caveat-brush` and `@fontsource-variable/figtree` packages. `src/styles/fonts.css` declares the faces with `font-display: optional` instead of importing the packages' CSS, which uses `swap` and made the text visibly change font on load ([issue #39](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/39)). `Layout.astro` preloads the two Latin files; keep both in step if a font changes. On a slow first visit a page may keep the fallback fonts until the next page view. The site makes no request to Google Fonts.
 - **Social preview**: `public/og.png` is one image shared by every page, captured from `docs/social-preview.html` at 1200 × 630. That file reads the fonts from `node_modules` and the envelope from `src/assets/`, so run `bun install` first. Update it when the masthead changes.
 - **Content**: Astro Content Collections, loaded from `src/content/questions/*.md`.
-   - Schema (`src/content.config.ts`): `{ url: string, date: Date, number: number, title?: string, topics?: TopicId[] }`. A title is 1 to 60 characters; topics are 1 to 3 ids from `src/topics.ts`. `number` is no longer shown anywhere; the date is the public identity.
+   - Schema (`src/content.config.ts`): `{ url: string, date: Date, number: number, title?: string, topics?: TopicId[] }`. A title is 1 to 60 characters; topics are 0 to 3 unique ids from `src/topics.ts` (`[]` records completed abstention). `number` is no longer shown anywhere; the date is the public identity.
    - Files are named by date (`YYYY-MM-DD.md`); Astro derives slugs from filenames.
 - **Icons**: `astro-icon` with `@iconify-json/lucide`.
 
@@ -139,7 +139,7 @@ GLOSSARY.md              # Domain glossary — project identity and canonical te
 
 - Runs every Monday at 12:00 UTC (and on `workflow_dispatch`).
 - Steps: checkout → setup Bun → `bun install` → `bun run scrape` (uses the default `COUNT=1000`) → `bun run enrich` in write mode → commit any new or changed files in `src/content/questions/`.
-- The enrichment step runs only when the repository variable `ENRICHMENT_ENABLED` is `true`, takes its threshold from `ENRICHMENT_TOPIC_THRESHOLD`, and is `continue-on-error`: if it fails, the new question still publishes, untitled, and the run's `enrichment-report` artifact says why.
+- The enrichment step runs only when the repository variable `ENRICHMENT_ENABLED` is `true`, takes its threshold from `ENRICHMENT_TOPIC_THRESHOLD`, and is `continue-on-error`: if it fails, the new question still publishes with whatever metadata succeeded, and the run's `enrichment-report` artifact says why. Every weekly run retries missing fields across the archive; stored empty Topics are complete and do not depend on response-cache retention.
 
 `.github/workflows/deploy.yml`:
 

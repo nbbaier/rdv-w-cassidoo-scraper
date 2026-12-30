@@ -166,9 +166,8 @@ function acceptValue(
   const selection = selectTopics(value, threshold);
   row.topics = selection.topics;
   row.review.push(...selection.review);
-  if (selection.topics.length > 0) {
-    additions.topics = selection.topics;
-  }
+  // Persist a successful abstention too: missing means pending, [] means done.
+  additions.topics = selection.topics;
 }
 
 export async function enrich(options: Options): Promise<Report> {
