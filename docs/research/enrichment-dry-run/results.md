@@ -1,8 +1,8 @@
 # Full-corpus enrichment dry run
 
-Completed: 2026-10-31T18:38:54.398Z. Vocabulary: `2026-10-31-centrality-v1`. Threshold: **0.6 (provisional)**. Dry run: **true**.
+Completed: 2026-12-30T02:44:49.956Z. Vocabulary: `2026-10-31-centrality-v1`. Threshold: **0.6 (provisional)**. Dry run: **true**.
 
-Processed 480; proposed metadata additions 480; skipped 0; review 150; failed 0; written 0. Review and failure counts overlap with proposed additions: a valid Title may still be proposed when Topics abstain or fail.
+Processed 489; proposed metadata additions 489; skipped 0; review 155; failed 0; written 0. Review and failure counts overlap with proposed additions: a valid Title may still be proposed when Topics abstain or fail.
 
 The centrality policy is approved: subjects and data structures central to the Question, plus techniques explicitly requested or central rather than merely possible. At most three Topics; no forced fallback. The 26 definitions in src/topics.ts and operating threshold remain subject to the backfill review. Historical evaluation inputs and labels remain unchanged. These scores are model outputs, not calibrated probabilities of correctness or measured archive-wide accuracy.
 
@@ -12,31 +12,31 @@ The companion JSON retains every Question ID, source/body hashes, proposed Title
 
 | Topic | Questions |
 | --- | ---: |
-| arrays | 186 |
+| arrays | 188 |
 | bit-manipulation | 6 |
 | data-structures | 25 |
-| dates-times | 14 |
+| dates-times | 15 |
 | dynamic-programming | 8 |
 | games | 20 |
 | geometry | 17 |
-| graphs | 12 |
+| graphs | 14 |
 | hash-maps | 3 |
 | intervals | 9 |
 | linked-lists | 5 |
 | math | 83 |
-| matrices | 35 |
+| matrices | 36 |
 | numbers | 47 |
 | parsing | 31 |
 | probability | 4 |
 | recursion | 3 |
 | regex | 3 |
 | searching | 22 |
-| simulation | 22 |
+| simulation | 23 |
 | sliding-window | 7 |
 | sorting | 26 |
-| stacks-queues | 20 |
-| strings | 134 |
-| trees | 3 |
+| stacks-queues | 21 |
+| strings | 135 |
+| trees | 4 |
 | two-pointers | 0 |
 
 ## Threshold sensitivity
@@ -45,11 +45,11 @@ Computed from the same stored scores, without new requests. More-than-three coun
 
 | Threshold | Zero Topics | >3 qualifying | Near threshold | Ambiguous third | Total selected Topics |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0.5 | 28 | 22 | 134 | 6 | 856 |
-| 0.6 | 44 | 11 | 109 | 4 | 745 |
-| 0.7 | 70 | 3 | 129 | 3 | 605 |
-| 0.8 | 127 | 0 | 131 | 0 | 452 |
-| 0.9 | 225 | 0 | 229 | 0 | 283 |
+| 0.5 | 29 | 22 | 137 | 6 | 870 |
+| 0.6 | 46 | 11 | 113 | 4 | 755 |
+| 0.7 | 73 | 3 | 131 | 3 | 613 |
+| 0.8 | 131 | 0 | 132 | 0 | 458 |
+| 0.9 | 230 | 0 | 233 | 0 | 287 |
 
 ## Review cases
 
@@ -205,6 +205,11 @@ Computed from the same stored scores, without new requests. More-than-three coun
 | [2026-10-05](../../../src/content/questions/2026-10-05.md) | Zombie grid infection spread time | matrices, arrays, graphs | more-than-three-qualify, near-threshold |
 | [2026-10-19](../../../src/content/questions/2026-10-19.md) | Ghost keyboard: apply # and ~ to typed text | strings, parsing, simulation | near-threshold |
 | [2026-10-26](../../../src/content/questions/2026-10-26.md) | Minimum swaps to restore shuffled Halloween costumes | arrays | near-threshold |
+| [2026-11-02](../../../src/content/questions/2026-11-02.md) | Elapsed minutes across a DST fallback | dates-times | near-threshold |
+| [2026-11-16](../../../src/content/questions/2026-11-16.md) | Finding joey synonyms in kangaroo words | strings | near-threshold |
+| [2026-11-30](../../../src/content/questions/2026-11-30.md) | Cancel opposing hiking route steps | arrays, stacks-queues | near-threshold |
+| [2026-12-07](../../../src/content/questions/2026-12-07.md) | Seven-segment countdown starting digits | absent | zero-topics, near-threshold |
+| [2026-12-14](../../../src/content/questions/2026-12-14.md) | Maximum simultaneous lantern lit time | absent | zero-topics |
 
 ## Failures
 
@@ -216,8 +221,8 @@ Returned usage covers successful recorded responses, including cache hits; it is
 
 | Field | Recorded | Cache hits | Retried requests | Input tokens (incl. cache) | Output tokens |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| title | 480 | 480 | 0 | 235836 | 9954 |
-| topics | 480 | 480 | 0 | 2111511 | 0 |
+| title | 489 | 480 | 0 | 241106 | 10148 |
+| topics | 489 | 480 | 0 | 2151682 | 0 |
 
 ## Checkpoint
 
