@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource/caveat-brush";
-@import "@fontsource-variable/figtree";
+@import "./fonts.css";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -1,4 +1,6 @@
 ---
+import caveatBrush from "@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2?url";
+import figtree from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 import Envelope from "../assets/envelope.svg";
 import "../styles/global.css";
 
@@ -28,6 +30,15 @@ const imageUrl = new URL("/og.png", Astro.site);
     <meta charset="UTF-8">
     <meta content={description} name="description">
     <meta content="width=device-width" name="viewport">
+    {/* Same files as src/styles/fonts.css: they must arrive before first paint. */}
+    <link
+      as="font"
+      crossorigin
+      href={caveatBrush}
+      rel="preload"
+      type="font/woff2"
+    >
+    <link as="font" crossorigin href={figtree} rel="preload" type="font/woff2">
     <link href="/favicon.svg" rel="icon" type="image/svg+xml">
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <meta content={Astro.generator} name="generator">
