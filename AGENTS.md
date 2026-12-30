@@ -28,7 +28,6 @@ Scripts are in `package.json`. Notes:
 - `bun run scrape` fetches `COUNT=1000` RSS items by default; keep that default (see **Numbering** below).
 - `COUNT=20 bun run scrape` is only safe when every item in that window already exists on disk.
 - `bun run enrich` is a dry run by default: it calls the providers and caches responses but writes no question file. See [docs/enrichment.md](docs/enrichment.md) before running it in write mode.
-- Build locally with `TZ=UTC bun run build`. Question pages format dates in the build machine's time zone, so a build elsewhere shows dates a day early ([issue #34](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/34)). CI runs in UTC.
 
 ## Code Style
 
@@ -152,6 +151,7 @@ GLOSSARY.md              # Domain glossary — project identity and canonical te
 
 - **Re-scraping**: `scraper/scrape.ts` skips files that already exist. To re-extract an issue, delete the corresponding `src/content/questions/{date}.md` first.
 - **Six hand-written question files — do NOT delete**: `2017-10-01`, `2017-10-09`, `2017-10-16`, `2017-10-23`, `2018-01-22`, `2018-07-16`. Buttondown's RSS HTML for these issues closes wrapper `<div>`s before the answer's `<pre>` block, splitting the interview section across DOM levels; `extractQuestion` sees only the answer intro and misclassifies them as `answers-only`. The delete-to-rescrape contract does not hold for them — a re-scrape skips them again instead of regenerating. Full diagnosis and durable-fix options: [issue #17](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/17).
+- **Hand-corrected question files — do NOT delete**: `2017-09-10`, `2017-12-18`, `2018-06-12`, `2019-01-07`, `2020-03-31`. The extractor gets the text of these issues wrong or incomplete, so a re-scrape would bring the bad text back. Details: [issue #26](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/26).
 - **Numbering**: `number` is a synthetic ordinal — index of the item in the oldest-first sort across all items the feed returned. This is why CI uses the default `COUNT=1000`: if the feed window doesn't cover the entire archive, new issues are numbered relative to the window (e.g. `20`) instead of continuing the global sequence (e.g. `458`).
 - **Date format**: ISO 8601 `YYYY-MM-DD`, derived from the RSS `<pubDate>`.
 - **Key dependencies**:
@@ -166,7 +166,7 @@ Run all of these before committing a change that a push would deploy:
 
 - `bun test`: unit tests beside the code (`scraper/enrich.test.ts`, `scraper/evaluation/core.test.ts`, `src/lib/*.test.ts`). There are none for `scraper/extract.ts` yet.
 - `bun run check` (Ultracite/Biome) and `bun run check:astro` (content schema + TypeScript).
-- `TZ=UTC bun run build`.
+- `bun run build`.
 
 After `bun run scrape`, also read the summary line it prints (a non-zero "failed" count generally means an issue without an interview segment, not a parser regression — but worth verifying).
 
