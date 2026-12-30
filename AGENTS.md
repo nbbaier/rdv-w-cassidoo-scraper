@@ -60,7 +60,14 @@ Single-step pipeline driven by Buttondown's RSS feed (see [docs/adr/0001-rss-onl
 ### Frontend
 
 - **Framework**: Astro 7 (static site generation).
-- **Styling**: Tailwind CSS v4 via `@tailwindcss/vite`; global styles in `src/styles/`.
+- **Styling**: Tailwind CSS v4 via `@tailwindcss/vite`; global styles in `src/styles/global.css`.
+- **Look**: a sketchbook. Graph-paper page, taped pastel notes for cards and question pages, a hand-lettered masthead with an envelope illustration.
+   - Most of it is plain CSS nested under `body` in `global.css`. Those rules override the Tailwind utility classes still in the markup (`.bg-card`, `.text-slate-500`, `.p-6`, `.items-start` and others), so changing a utility class in a component may have no visible effect. Check `global.css` first.
+   - Colours are custom properties set on `body`: `--paper`, `--ink`, `--muted`, `--highlight`, `--surface`. A note's colour is `--tint`, one of four, chosen by card position (`nth-child`) on the list and by `data-note` on a question page.
+   - Question-page styles that are not shared with the cards live in `<style>` blocks in `src/pages/questions/[slug].astro`.
+   - The 404 page and the footer still use the earlier indigo and slate classes ([issue #36](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/36)). There is no dark mode; the `.dark` variables in `global.css` are unused.
+- **Fonts**: Caveat Brush (masthead) and Figtree Variable (everything else), self-hosted through the `@fontsource/caveat-brush` and `@fontsource-variable/figtree` packages imported in `global.css`. The site makes no request to Google Fonts.
+- **Social preview**: `public/og.png` is one image shared by every page, captured from `docs/social-preview.html` at 1200 × 630. That file reads the fonts from `node_modules` and the envelope from `src/assets/`, so run `bun install` first. Update it when the masthead changes.
 - **Content**: Astro Content Collections, loaded from `src/content/questions/*.md`.
    - Schema (`src/content.config.ts`): `{ url: string, date: Date, number: number }`.
    - Files are named by date (`YYYY-MM-DD.md`); Astro derives slugs from filenames.
@@ -78,16 +85,24 @@ src/
   ├── content.config.ts
   ├── pages/
   │   ├── index.astro
+  │   ├── 404.astro
   │   ├── search.json.ts
   │   └── questions/[slug].astro
-  ├── layouts/Layout.astro
+  ├── layouts/Layout.astro     # head tags, masthead, footer
+  ├── assets/envelope.svg      # masthead illustration, also used by the social preview
   ├── components/
-  │   ├── QuestionsApp.astro   # list, search, filters, pagination
-  │   └── QuestionCard.astro   # the one copy of the card markup (list + script template)
-  └── styles/
+  │   ├── QuestionsApp.astro   # list, search, filters, and the script that redraws the list
+  │   ├── QuestionCard.astro   # the one copy of the card markup (list + script template)
+  │   └── PageNavigation.astro # page controls, rendered above and below the list
+  └── styles/global.css        # theme and nearly all of the site's look
+public/
+  ├── _headers                 # sends noindex; delete only after the announcement (issue #25)
+  ├── favicon.svg, apple-touch-icon.png
+  └── og.png                   # social preview image
 docs/
   ├── adr/               # Architectural decisions (start at 0001)
   ├── agents/            # Agent skill configuration (issue tracker, triage labels, domain docs)
+  ├── social-preview.html # Source of public/og.png
   └── launch.md          # Launch plan and post-launch queue
 GLOSSARY.md              # Domain glossary — project identity and canonical terms
 ```
