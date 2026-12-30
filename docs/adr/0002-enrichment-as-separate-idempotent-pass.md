@@ -10,3 +10,5 @@ Rationale: an LLM call on the scrape's critical path means an API hiccup blocks 
 - Topic assignment uses a cheap model constrained to the predetermined vocabulary; adding a topic is a deliberate schema change.
 
 The provider split is recorded in [ADR 0003](0003-clef-topics-and-haiku-titles.md): Clef assigns Topics and Haiku generates Titles. Its low-confidence review behavior preserves this ADR's optional-metadata contract.
+
+[ADR 0004](0004-persist-topic-abstentions.md) amends the missing-field contract: absent Topics remain pending after failures, while `topics: []` records a completed abstention that weekly runs preserve independently of the response cache.

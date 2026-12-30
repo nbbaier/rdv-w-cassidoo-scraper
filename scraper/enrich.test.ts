@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test as it, mock, spyOn } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { TOPIC_IDS, type Topic } from "../src/topics";
+import { TOPIC_IDS, type Topic, validTopics } from "../src/topics";
 import { digest, enrich, type Options } from "./enrich";
 import { addMetadata, readDocument } from "./enrichment-markdown";
 import {
@@ -271,27 +271,141 @@ describe("independent enrichment and checkpoints", () => {
     expect(report.rows[0].fields.title).toBeUndefined();
   });
 
-  it("abstains without empty Topics and reuses scores for another threshold", async () => {
+  it("dry runs reuse scores across thresholds; persisted abstentions survive a cold cache", async () => {
     const { options, path } = await fixture();
     const transport = (spec: Spec) =>
       Promise.resolve({
         response: spec.field === "title" ? TITLE : clef({ strings: 0.55 }),
         retries: 0,
       });
-    const report = await enrich({ ...options, dryRun: false, transport });
-    expect(report.rows[0].review).toContain("zero-topics");
+    const dry = await enrich({ ...options, transport });
+    expect(dry.rows[0].review).toContain("zero-topics");
+    expect(dry.rows[0].topics).toEqual([]);
+    expect(await Bun.file(path).text()).toBe(SOURCE);
+    const noRequests = () => {
+      throw new Error("Must not call provider");
+    };
+    const lowerThreshold = await enrich({
+      ...options,
+      threshold: 0.5,
+      transport: noRequests,
+    });
+    expect(lowerThreshold.rows[0].topics).toEqual(["strings"]);
+    expect(lowerThreshold.rows[0].fields.topics?.cacheHit).toBe(true);
+    const written = await enrich({
+      ...options,
+      dryRun: false,
+      transport: noRequests,
+    });
+    expect(written.summary.written).toBe(1);
+    const saved = await Bun.file(path).text();
+    expect(readDocument(saved).data.topics).toEqual([]);
+    expect(readDocument(saved).body).toBe(readDocument(SOURCE).body);
+    await rm(options.cacheDir, { force: true, recursive: true });
+    await Promise.all(
+      [0.6, 0.5].map(async (threshold) => {
+        const resumed = await enrich({
+          ...options,
+          dryRun: false,
+          threshold,
+          transport: noRequests,
+        });
+        expect(resumed.summary.failed).toBe(0);
+        expect(resumed.summary.skipped).toBe(1);
+        expect(resumed.summary.written).toBe(0);
+        expect(resumed.rows[0].fields).toEqual({});
+        expect(resumed.rows[0].topics).toEqual([]);
+        expect(await Bun.file(path).text()).toBe(saved);
+      })
+    );
+  });
+
+  it("a stored abstention still allows a missing Title to be retried", async () => {
+    const raw = addMetadata(readDocument(SOURCE), { topics: [] });
+    const { options, path } = await fixture(raw);
+    const calls: string[] = [];
+    const result = await enrich({
+      ...options,
+      dryRun: false,
+      transport: (spec) => {
+        calls.push(spec.field);
+        return Promise.resolve({ response: TITLE, retries: 0 });
+      },
+    });
+    expect(calls).toEqual(["title"]);
+    expect(result.summary.failed).toBe(0);
+    expect(result.summary.written).toBe(1);
+    expect(result.rows[0].review).toEqual([]);
+    expect(readDocument(await Bun.file(path).text()).data.topics).toEqual([]);
+  });
+
+  it("a failed scoring request remains pending and can later persist an abstention", async () => {
+    const { options, path } = await fixture();
+    const first = await enrich({
+      ...options,
+      dryRun: false,
+      transport: (spec) => {
+        if (spec.field === "topics") {
+          throw new ProviderError("Provider HTTP 503");
+        }
+        return Promise.resolve({ response: TITLE, retries: 0 });
+      },
+    });
+    expect(first.summary.failed).toBe(1);
     expect(
       Object.hasOwn(readDocument(await Bun.file(path).text()).data, "topics")
     ).toBe(false);
+    const calls: string[] = [];
     const retry = await enrich({
       ...options,
-      threshold: 0.5,
-      transport: () => {
-        throw new Error("Must use cache");
+      dryRun: false,
+      transport: (spec) => {
+        calls.push(spec.field);
+        return Promise.resolve({ response: clef({}), retries: 0 });
       },
     });
-    expect(retry.rows[0].topics).toEqual(["strings"]);
-    expect(retry.rows[0].fields.topics?.cacheHit).toBe(true);
+    expect(calls).toEqual(["topics"]);
+    expect(retry.summary.failed).toBe(0);
+    expect(retry.summary.written).toBe(1);
+    expect(readDocument(await Bun.file(path).text()).data.topics).toEqual([]);
+  });
+
+  it.each(
+    [
+      null,
+      ["unknown"],
+      ["strings", "strings"],
+      ["arrays", "strings", "math", "numbers"],
+    ].map((topics) => ({ topics }))
+  )(
+    "preserves invalid existing Topics for manual review: %j",
+    async ({ topics }) => {
+      const raw = SOURCE.replace(
+        "number: 42",
+        `topics: ${JSON.stringify(topics)}\nnumber: 42`
+      );
+      const { options, path } = await fixture(raw);
+      const result = await enrich({ ...options, dryRun: false });
+      expect(result.rows[0].review).toContain("invalid-existing-topics");
+      expect(result.rows[0].fields.topics).toBeUndefined();
+      expect(readDocument(await Bun.file(path).text()).data.topics).toEqual(
+        topics
+      );
+    }
+  );
+
+  it("validates abstentions and the existing Topic constraints", () => {
+    expect(validTopics([])).toBe(true);
+    expect(validTopics(["strings", "arrays", "math"])).toBe(true);
+    for (const value of [
+      null,
+      "strings",
+      ["unknown"],
+      ["strings", "strings"],
+      ["arrays", "strings", "math", "numbers"],
+    ]) {
+      expect(validTopics(value)).toBe(false);
+    }
   });
 
   it.each(["title", "topics"] as const)(

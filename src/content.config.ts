@@ -20,7 +20,7 @@ const questions = defineCollection({
       .optional(),
     topics: z
       .array(z.enum(TOPIC_IDS))
-      .refine(validTopics, "Expected 1–3 unique Topics")
+      .refine(validTopics, "Expected 0–3 unique Topics")
       .optional(),
     url: z.url(),
   }),

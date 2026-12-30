@@ -17,3 +17,5 @@ On 2026-10-30, the maintainer selected full Clef (`@cf/cloudflare/clef`) for Top
 - Preserve Question bodies, dates, IDs, and the six hand-maintained historical files. Provider or vocabulary changes that retag existing Questions are deliberate migrations rather than silent overwrites.
 
 The exact evaluated inputs, all scores and responses, and measurement limitations are retained in [the comparison artifacts](../research/enrichment-comparison/report.md). The independent production pass is now implemented; see [operations](../enrichment.md) and [the full-corpus dry run](../research/enrichment-dry-run/results.md). No archive metadata has been written. The write backfill and weekly activation remain pending maintainer review, and Actions credentials remain unverified.
+
+[ADR 0004](0004-persist-topic-abstentions.md) supersedes the instruction to leave Topics absent when none qualifies: persist `topics: []` instead, preserving the untagged display while preventing automatic rescoring.
