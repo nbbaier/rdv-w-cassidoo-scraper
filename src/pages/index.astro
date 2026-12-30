@@ -13,12 +13,12 @@ const questionsData = questions.map((q) => ({
   slug: q.id,
   title: q.data.title ?? null,
   topics: q.data.topics ?? [],
-  year: q.data.date.getFullYear(),
+  year: q.data.date.getUTCFullYear(),
 }));
 
-const years = [
-  ...new Set(questions.map((q) => q.data.date.getFullYear())),
-].sort((a, b) => b - a);
+const years = [...new Set(questionsData.map((q) => q.year))].sort(
+  (a, b) => b - a
+);
 
 // Only Topics that occur in the corpus, so the filter never offers an empty one.
 const topics = [
