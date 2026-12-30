@@ -7,6 +7,8 @@
       "dependencies": {
         "@astrojs/check": "0.9.12",
         "@astrojs/markdown-satteri": "0.4.7",
+        "@fontsource-variable/figtree": "^5.3.1",
+        "@fontsource/caveat-brush": "^5.3.1",
         "@tailwindcss/vite": "^4.3.3",
         "astro": "7.4.7",
         "astro-icon": "^1.2.0",
@@ -174,6 +176,10 @@
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@1.2.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g=="],
 
     "@exodus/bytes": ["@exodus/bytes@1.16.0", "", { "peerDependencies": { "@noble/hashes": "^1.8.0 || ^2.0.0" }, "optionalPeers": ["@noble/hashes"] }, "sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA=="],
+
+    "@fontsource-variable/figtree": ["@fontsource-variable/figtree@5.3.1", "", {}, "sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw=="],
+
+    "@fontsource/caveat-brush": ["@fontsource/caveat-brush@5.3.1", "", {}, "sha512-4G3ZAxXNmy07WKZwC4oHVSYb/4/aJn6/5Au3C586I4vknBapVdFBRWQw7SVoNns2utgLTtPPoh0ebem9yrSxjg=="],
 
     "@iconify-json/lucide": ["@iconify-json/lucide@1.2.149", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-5NG9YdbtRS03hG1A+EIE6nLhhdAYsf0mKu1ZRi6kLMlCG8DxmDsRM6DAhwlNMLiSiQKFbHpKTJ2VddZdwUkUyw=="],
 

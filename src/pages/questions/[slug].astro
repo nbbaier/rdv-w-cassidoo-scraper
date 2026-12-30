@@ -14,13 +14,14 @@ export async function getStaticPaths() {
     params: { slug: question.id },
     props: {
       nextQuestion: index < questions.length - 1 ? questions[index + 1] : null,
+      noteIndex: index % 4,
       prevQuestion: index > 0 ? questions[index - 1] : null,
       question,
     },
   }));
 }
 
-const { question, prevQuestion, nextQuestion } = Astro.props;
+const { question, noteIndex, prevQuestion, nextQuestion } = Astro.props;
 const { Content } = await render(question);
 
 const date = new Date(question.data.date).toLocaleDateString("en-US", {
@@ -51,98 +52,133 @@ const description =
   title={`${title ?? question.id} - Cassidoo's Interview Questions`}
   type="article"
 >
-  <div
-    class="max-w-none rounded-xl border shadow bg-card text-card-foreground prose prose-slate"
-  >
-    <div class="p-8">
-      <div
-        class="grid grid-cols-3 items-center pb-6 mb-6 border-b not-prose border-slate-100"
-      >
-        <div class="justify-self-start">
-          {prevQuestion && (
-            <a
-              class="flex gap-2 justify-center items-center px-4 py-2 h-10 text-sm font-medium whitespace-nowrap rounded-md transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-              href={`/questions/${prevQuestion.id}`}
-            >
-              <Icon class="size-4" name="lucide:chevron-left" />
-              <span class="text-sm text-muted-foreground">
-                {prevQuestion.id}
-              </span>
-            </a>
-          )}
-        </div>
-        <div class="justify-self-center">
-          <a
-            class="inline-flex justify-center items-center px-3 h-9 text-sm font-medium whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
-            href="/"
-            >All questions</a
-          >
-        </div>
-        <div class="justify-self-end">
-          {nextQuestion && (
-            <a
-              class="flex gap-2 justify-center items-center px-4 py-2 h-10 text-sm font-medium whitespace-nowrap rounded-md transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-              href={`/questions/${nextQuestion.id}`}
-            >
-              <span class="text-sm text-muted-foreground">
-                {nextQuestion.id}
-              </span>
-              <Icon class="size-4" name="lucide:chevron-right" />
-            </a>
-          )}
-        </div>
-      </div>
-
-      {title && (
-        <h1 class="mb-3 text-2xl font-bold not-prose text-slate-900">
-          {title}
-        </h1>
+  <nav aria-label="Question navigation" class="question-nav">
+    <div>
+      {prevQuestion && (
+        <a
+          aria-label={`Newer question, ${prevQuestion.id}`}
+          href={`/questions/${prevQuestion.id}`}
+        >
+          <Icon class="size-4" name="lucide:chevron-left" />
+          <span>{prevQuestion.id}</span>
+        </a>
       )}
-
-      <div class="flex flex-wrap gap-2 items-center mb-6 not-prose">
-        {topics.map((topic) => (
-          <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-full">
-            {topicLabel(topic)}
-          </span>
-        ))}
-        <time class="ml-auto text-sm text-slate-500">{date}</time>
-      </div>
-
-      <div class="markdown-content">
-        <Content />
-      </div>
-
-      <div class="pt-6 mt-8 border-t border-slate-100 not-prose">
-        <!-- Bottom links -->
-        <div class="flex justify-between items-center">
-          <a
-            class="inline-flex justify-center items-center px-4 py-2 h-10 text-sm font-medium whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-primary underline-offset-4 hover:underline"
-            href="/"
-            >← Back to all questions</a
-          >
-          <div class="flex gap-2 items-center">
-            <a
-              class="inline-flex justify-center items-center px-3 h-9 text-sm font-medium whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
-              href="https://buttondown.com/cassidoo"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              Subscribe to the newsletter ↗
-            </a>
-            <a
-              class="inline-flex justify-center items-center px-3 h-9 text-sm font-medium whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
-              href={question.data.url}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              View original newsletter ↗
-            </a>
-          </div>
-        </div>
-      </div>
     </div>
-  </div>
+    <a href="/"
+      ><Icon class="size-4" name="lucide:layout-grid" />
+      All questions</a
+    >
+    <div>
+      {nextQuestion && (
+        <a
+          aria-label={`Older question, ${nextQuestion.id}`}
+          href={`/questions/${nextQuestion.id}`}
+        >
+          <span>{nextQuestion.id}</span>
+          <Icon class="size-4" name="lucide:chevron-right" />
+        </a>
+      )}
+    </div>
+  </nav>
+
+  <article class="question-sheet" data-note={noteIndex}>
+    <time class="question-card-date" datetime={question.id}>{date}</time>
+    {title && (
+      <h1 class="text-xl font-extrabold tracking-[-0.03em]">{title}</h1>
+    )}
+    {topics.length > 0 && (
+      <div class="question-card-topics flex flex-wrap gap-1.5">
+        {topics.map((topic) => (
+          <span class="rounded-full">{topicLabel(topic)}</span>
+        ))}
+      </div>
+    )}
+    <div class="markdown-content">
+      <Content />
+    </div>
+    <div class="question-links">
+      <a href="/">← Back to all questions</a>
+      <a
+        href="https://buttondown.com/cassidoo"
+        rel="noopener noreferrer"
+        target="_blank"
+        >Subscribe to the newsletter ↗</a
+      >
+      <a href={question.data.url} rel="noopener noreferrer" target="_blank"
+        >View original newsletter ↗</a
+      >
+    </div>
+  </article>
 </Layout>
+
+<style>
+  .question-nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    margin-bottom: 26px;
+    font: 13px var(--mono);
+  }
+  .question-nav a {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding-inline: 10px;
+    background: var(--surface);
+    border: 2px solid;
+    border-radius: 16px 9px 18px 7px;
+    box-shadow: 2px 2px var(--ink);
+  }
+  .question-nav > a {
+    font-weight: bold;
+    background: #ffeb88;
+  }
+  .question-nav div:last-child {
+    justify-self: end;
+  }
+  .question-nav a:hover {
+    color: var(--paper);
+    background: var(--ink);
+  }
+  @media (max-width: 520px) {
+    .question-nav span {
+      display: none;
+    }
+  }
+  .question-sheet {
+    padding: clamp(1rem, 4vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+  .question-sheet time {
+    display: inline-block;
+    color: var(--muted);
+  }
+  .question-sheet h1,
+  .question-card-topics {
+    margin-top: 12px;
+  }
+  .markdown-content,
+  .question-links {
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px dashed var(--muted);
+  }
+  .question-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    font-size: 14px;
+    color: var(--highlight);
+  }
+  .question-links a:first-child {
+    margin-right: auto;
+  }
+  .question-links a:hover {
+    text-decoration: underline;
+  }
+</style>
 
 <!-- biome-ignore lint/suspicious/useScopedStyles: Markdown rendered by Content needs descendant styles without Astro scope attributes. -->
 <style is:global>
@@ -152,27 +188,27 @@ const description =
     margin-bottom: 1rem;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #0f172a;
   }
   .markdown-content p {
     margin-bottom: 1rem;
     line-height: 1.625;
-    color: #334155;
   }
   .markdown-content pre {
     padding: 1rem;
     margin-bottom: 1.5rem;
     overflow-x: auto;
     color: #f8fafc;
-    background-color: #0f172a;
+    background-color: var(--ink);
+    border: 2px solid var(--ink);
     border-radius: 0.5rem;
+    box-shadow: 3px 3px var(--ink);
   }
   .markdown-content code {
     padding: 0.125rem 0.375rem;
     font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.875rem;
-    color: #db2777;
-    background-color: #f1f5f9;
+    color: var(--highlight);
+    background-color: #ffffffb3;
     border-radius: 0.25rem;
   }
   .markdown-content pre code {
@@ -184,7 +220,6 @@ const description =
   .markdown-content ul {
     margin-bottom: 1rem;
     margin-left: 1.5rem;
-    color: #334155;
     list-style-position: outside;
     list-style-type: disc;
   }

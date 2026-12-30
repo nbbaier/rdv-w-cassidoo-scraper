@@ -45,24 +45,50 @@ const imageUrl = new URL("/og.png", Astro.site);
     >
     <meta content="summary_large_image" name="twitter:card">
   </head>
-  <body class="min-h-screen font-sans bg-slate-50 text-slate-900">
-    <div class="py-8 px-4 mx-auto max-w-3xl">
-      <header class="mb-12 text-center">
-        <h1 class="mb-2 text-4xl font-bold text-slate-900">
-          <a class="transition-colors hover:text-indigo-600" href="/">
-            Cassidoo's Interview Questions
-          </a>
-        </h1>
-        <p class="text-slate-600">
-          A collection of weekly interview questions from{" "}
-          <a
-            class="text-indigo-600 hover:underline"
-            href="https://cassidoo.co/newsletter/"
-            rel="noopener noreferrer"
-            target="_blank"
-            >cassidoo's newsletter</a
-          >.
-        </p>
+  <body class="min-h-screen">
+    <div class="archive mx-auto py-8">
+      <header>
+        <div>
+          <h1>
+            <a href="/">
+              Cassidoo’s
+              <br>
+              Interview Questions
+            </a>
+          </h1>
+          <p>
+            A weekly puzzle from{" "}
+            <a href="https://cassidoo.co/newsletter/">
+              Cassidy Williams’ newsletter ↗
+            </a>
+          </p>
+        </div>
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="4"
+          viewBox="0 0 210 170"
+        >
+          <g transform="rotate(12 108 90)">
+            <path d="M37 63 105 15 173 63V146H37Z" fill="#ff946b" />
+            <rect
+              fill="#fff9ea"
+              height="102"
+              rx="9"
+              width="106"
+              x="52"
+              y="28"
+            />
+            <path d="M79 49v11m49-11v11m-38 6q14 19 28 0" />
+            <path d="m37 63 68 44 68-44v83H37Z" fill="#ffdb55" />
+            <path d="m37 146 55-47m81 47-55-47" />
+          </g>
+          <path d="m27 20 6 19 17 5-17 5-6 19-6-19-17-5 17-5Z" fill="#ff83b7" />
+          <path d="m179 29 12-13m-4 26 16-5M13 110l12 12m0-12-12 12" />
+        </svg>
       </header>
       <main>
         <slot />
