@@ -5,15 +5,20 @@ interface Question {
   date: string;
   excerpt: string;
   slug: string;
+  /** Null until the enrichment pass has titled the Question. */
+  title: string | null;
+  /** Empty when the Question has no accepted Topic. */
+  topics: string[];
   year: number;
 }
 
 interface Props {
   questions: Question[];
+  topics: string[];
   years: number[];
 }
 
-const { questions, years } = Astro.props;
+const { questions, topics, years } = Astro.props;
 
 // Initial state for server rendering (optional, but good for SEO/Flash of content)
 // We'll render the first page server-side.
@@ -26,9 +31,9 @@ const showingRange =
 ---
 
 <div class="mb-4 space-y-4" id="questions-app">
-  <!-- Search and Year Filter -->
-  <div class="flex gap-2 mx-auto max-w-4xl sm:flex-row">
-    <div class="relative flex-1">
+  <!-- Search, Year Filter and Topic Filter -->
+  <div class="flex flex-col gap-2 mx-auto max-w-4xl sm:flex-row">
+    <div class="relative sm:flex-1">
       <svg
         class="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-muted-foreground"
         fill="none"
@@ -53,46 +58,92 @@ const showingRange =
       >
     </div>
 
-    <div class="relative w-45">
-      <div class="relative custom-select">
-        <button
-          class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
-          id="year-select-trigger"
-          type="button"
-        >
-          <span class="value">All Years</span>
-          <Icon class="w-4 h-4 opacity-50" name="lucide:chevron-down" />
-        </button>
-        <div
-          class="hidden overflow-hidden absolute top-full z-50 mt-1 w-full rounded-md border shadow-md custom-select-dropdown min-w-32 bg-popover text-popover-foreground animate-in fade-in-80"
-          id="year-select-dropdown"
-        >
-          <div class="max-h-75 overflow-y-auto p-1">
-            <div
-              class="flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm rounded-sm cursor-pointer outline-none select-none option-item hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
-              data-value=""
-            >
-              <span
-                class="flex absolute left-2 justify-center items-center w-3.5 h-3.5"
-              >
-                <Icon class="w-4 h-4 check-icon" name="lucide:check" />
-              </span>
-              All Years
-            </div>
-            {years.map((year) => (
+    <div class="flex gap-2">
+      <div class="relative flex-1 sm:flex-none sm:w-45">
+        <div class="relative custom-select">
+          <button
+            class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
+            id="year-select-trigger"
+            type="button"
+          >
+            <span class="value">All Years</span>
+            <Icon class="w-4 h-4 opacity-50" name="lucide:chevron-down" />
+          </button>
+          <div
+            class="hidden overflow-hidden absolute top-full z-50 mt-1 w-full rounded-md border shadow-md custom-select-dropdown min-w-32 bg-popover text-popover-foreground animate-in fade-in-80"
+            id="year-select-dropdown"
+          >
+            <div class="max-h-75 overflow-y-auto p-1">
               <div
                 class="flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm rounded-sm cursor-pointer outline-none select-none option-item hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
-                data-value={year}
+                data-value=""
               >
-                <span class="flex absolute left-2 justify-center items-center w-3.5 h-3.5">
-                  <Icon
-                    class="w-4 h-4 opacity-0 check-icon"
-                    name="lucide:check"
-                  />
+                <span
+                  class="flex absolute left-2 justify-center items-center w-3.5 h-3.5"
+                >
+                  <Icon class="w-4 h-4 check-icon" name="lucide:check" />
                 </span>
-                {year}
+                All Years
               </div>
-            ))}
+              {years.map((year) => (
+                <div
+                  class="flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm rounded-sm cursor-pointer outline-none select-none option-item hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+                  data-value={year}
+                >
+                  <span class="flex absolute left-2 justify-center items-center w-3.5 h-3.5">
+                    <Icon
+                      class="w-4 h-4 opacity-0 check-icon"
+                      name="lucide:check"
+                    />
+                  </span>
+                  {year}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="relative flex-1 sm:flex-none sm:w-45">
+        <div class="relative custom-select">
+          <button
+            class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
+            id="topic-select-trigger"
+            type="button"
+          >
+            <span class="value">All Topics</span>
+            <Icon class="w-4 h-4 opacity-50" name="lucide:chevron-down" />
+          </button>
+          <div
+            class="hidden overflow-hidden absolute top-full z-50 mt-1 w-full rounded-md border shadow-md custom-select-dropdown min-w-32 bg-popover text-popover-foreground animate-in fade-in-80"
+            id="topic-select-dropdown"
+          >
+            <div class="max-h-75 overflow-y-auto p-1">
+              <div
+                class="flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm rounded-sm cursor-pointer outline-none select-none option-item hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+                data-value=""
+              >
+                <span
+                  class="flex absolute left-2 justify-center items-center w-3.5 h-3.5"
+                >
+                  <Icon class="w-4 h-4 check-icon" name="lucide:check" />
+                </span>
+                All Topics
+              </div>
+              {topics.map((topic) => (
+                <div
+                  class="flex relative items-center py-1.5 pr-2 pl-8 w-full text-sm rounded-sm cursor-pointer outline-none select-none option-item hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+                  data-value={topic}
+                >
+                  <span class="flex absolute left-2 justify-center items-center w-3.5 h-3.5">
+                    <Icon
+                      class="w-4 h-4 opacity-0 check-icon"
+                      name="lucide:check"
+                    />
+                  </span>
+                  {topic}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -224,12 +275,35 @@ const showingRange =
       <a href={`/questions/${question.slug}`}>
         <div class="rounded-xl border shadow transition-all cursor-pointer group bg-card text-card-foreground hover:border-indigo-300 hover:shadow-md">
           <div class="p-6">
-            <div class="flex justify-end items-start mb-2">
-              <time class="text-sm text-slate-400">{question.date}</time>
+            <div class="flex gap-4 items-start mb-2">
+              {question.title && (
+                <h2 class="font-semibold text-slate-900 group-hover:text-indigo-700">
+                  {question.title}
+                </h2>
+              )}
+              <time class="ml-auto text-sm shrink-0 text-slate-400">
+                {question.date}
+              </time>
             </div>
-            <div class="line-clamp-2 text-slate-700 group-hover:text-slate-900">
+            <div
+              class:list={[
+                "line-clamp-2",
+                question.title
+                  ? "text-sm text-slate-500"
+                  : "text-slate-700 group-hover:text-slate-900",
+              ]}
+            >
               {question.excerpt}...
             </div>
+            {question.topics.length > 0 && (
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                {question.topics.map((topic) => (
+                  <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-full">
+                    {topic}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </a>
@@ -245,19 +319,27 @@ const showingRange =
         class="rounded-xl border shadow transition-all cursor-pointer group bg-card text-card-foreground hover:border-indigo-300 hover:shadow-md"
       >
         <div class="p-6">
-          <div class="flex justify-end items-start mb-2">
-            <time class="question-card-date text-sm text-slate-400"
+          <div class="flex gap-4 items-start mb-2">
+            <h2
+              class="question-card-title font-semibold text-slate-900 group-hover:text-indigo-700"
+            >
+              Title
+            </h2>
+            <time
+              class="question-card-date ml-auto text-sm shrink-0 text-slate-400"
               >0000-00-00</time
             >
           </div>
-          <div
-            class="question-card-excerpt line-clamp-2 text-slate-700 group-hover:text-slate-900"
-          >
-            ...
-          </div>
+          <div class="question-card-excerpt line-clamp-2">...</div>
+          <div class="question-card-topics flex flex-wrap gap-1.5 mt-3"></div>
         </div>
       </div>
     </a>
+  </template>
+  <template id="topic-pill-template">
+    <span
+      class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-full"
+    ></span>
   </template>
 </div>
 
@@ -267,6 +349,7 @@ const showingRange =
   let pageSize = initialPageSize;
   let searchTerm = "";
   let selectedYear = "";
+  let selectedTopic = "";
   let searchIndex =
     /** @type {{ slug: string; date: string; excerpt: string; text: string }[]} */ ([]);
 
@@ -283,6 +366,14 @@ const showingRange =
   const questionCardTemplate = document.querySelector(
     "#question-card-template"
   );
+  const topicPillTemplate = document.querySelector("#topic-pill-template");
+
+  // Excerpt styling: muted under a Title, prominent when it stands alone.
+  const EXCERPT_WITH_TITLE = ["text-sm", "text-slate-500"];
+  const EXCERPT_WITHOUT_TITLE = [
+    "text-slate-700",
+    "group-hover:text-slate-900",
+  ];
 
   // Custom Select Logic
   function setupCustomSelect(triggerId, dropdownId, onSelect) {
@@ -362,6 +453,12 @@ const showingRange =
     filterQuestions();
   });
 
+  setupCustomSelect("topic-select-trigger", "topic-select-dropdown", (val) => {
+    selectedTopic = val;
+    currentPage = 1;
+    filterQuestions();
+  });
+
   setupCustomSelect("page-size-trigger", "page-size-dropdown", (val) => {
     pageSize = Number.parseInt(val, 10);
     currentPage = 1;
@@ -373,8 +470,34 @@ const showingRange =
     const link = card.querySelector(".question-card-link");
     link.href = `/questions/${q.slug}`;
     card.querySelector(".question-card-date").textContent = q.date;
-    card.querySelector(".question-card-excerpt").textContent =
-      `${q.excerpt}...`;
+
+    // Title and Topics are optional: drop their elements when absent so an
+    // unenriched Question renders exactly as it did before enrichment.
+    const titleEl = card.querySelector(".question-card-title");
+    if (q.title) {
+      titleEl.textContent = q.title;
+    } else {
+      titleEl.remove();
+    }
+
+    const excerptEl = card.querySelector(".question-card-excerpt");
+    excerptEl.textContent = `${q.excerpt}...`;
+    excerptEl.classList.add(
+      ...(q.title ? EXCERPT_WITH_TITLE : EXCERPT_WITHOUT_TITLE)
+    );
+
+    const topicsEl = card.querySelector(".question-card-topics");
+    if (q.topics.length > 0) {
+      for (const topic of q.topics) {
+        const pill =
+          topicPillTemplate.content.firstElementChild.cloneNode(true);
+        pill.textContent = topic;
+        topicsEl.append(pill);
+      }
+    } else {
+      topicsEl.remove();
+    }
+
     return card.firstElementChild;
   }
 
@@ -432,6 +555,13 @@ const showingRange =
       );
     }
 
+    // Filter by topic
+    if (selectedTopic) {
+      filteredQuestions = filteredQuestions.filter((q) =>
+        q.topics.includes(selectedTopic)
+      );
+    }
+
     // Filter by search term
     if (searchTerm) {
       const term = searchTerm.toLowerCase();
@@ -452,7 +582,10 @@ const showingRange =
       } else {
         // Fallback if search index not loaded yet
         filteredQuestions = filteredQuestions.filter(
-          (q) => q.date.includes(term) || q.excerpt.toLowerCase().includes(term)
+          (q) =>
+            q.date.includes(term) ||
+            q.excerpt.toLowerCase().includes(term) ||
+            (q.title ?? "").toLowerCase().includes(term)
         );
       }
     }

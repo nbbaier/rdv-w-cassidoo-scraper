@@ -11,14 +11,21 @@ const questionsData = questions.map((q) => ({
   date: q.data.date.toISOString().split("T")[0],
   excerpt: plainText(q.body ?? "").slice(0, 150),
   slug: q.id,
+  title: q.data.title ?? null,
+  topics: q.data.topics ?? [],
   year: q.data.date.getFullYear(),
 }));
 
 const years = [
   ...new Set(questions.map((q) => q.data.date.getFullYear())),
 ].sort((a, b) => b - a);
+
+// Only Topics that occur in the corpus, so the filter never offers an empty one.
+const topics = [
+  ...new Set(questions.flatMap((q) => q.data.topics ?? [])),
+].sort();
 ---
 
 <Layout title="Cassidoo's Interview Questions Archive">
-  <QuestionsApp questions={questionsData} years={years} />
+  <QuestionsApp questions={questionsData} topics={topics} years={years} />
 </Layout>

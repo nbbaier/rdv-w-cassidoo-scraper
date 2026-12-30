@@ -6,14 +6,18 @@ export async function GET() {
 
   const searchIndex = questions.map((question) => {
     const stripped = plainText(question.body ?? "");
+    const title = question.data.title ?? null;
 
     return {
       date: question.data.date.toISOString().split("T")[0],
       // Create a simple excerpt by removing markdown syntax and taking the first 200 chars
       excerpt: `${stripped.slice(0, 200)}...`,
       slug: question.id,
-      // Full plain-text body, lowercased, for full-text search matching
-      text: stripped.toLowerCase(),
+      // Title (when present) plus full plain-text body, lowercased, for
+      // full-text search matching
+      text: `${title ?? ""} ${stripped}`.trim().toLowerCase(),
+      title,
+      topics: question.data.topics ?? [],
     };
   });
 
