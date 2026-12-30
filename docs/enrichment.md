@@ -33,11 +33,13 @@ Requests have a 60-second timeout covering headers and body and at most three at
 
 ## Write checkpoint and automation
 
+**Status, 2026-12-30:** the maintainer reviewed the [dry run](research/enrichment-dry-run/review-packet.md) and every proposed Title, and approved threshold 0.6. The backfill is written and weekly enrichment is enabled. The rest of this section is the procedure that was followed, and applies again to any future re-backfill after a vocabulary or threshold change.
+
 **Stop before the full write backfill until the maintainer reviews the corpus dry run, candidate definitions, Title quality, zero/ambiguous cases and threshold, and explicitly approves writing.** The approved command then sets both `DRY_RUN=0` and the reviewed `TOPIC_THRESHOLD`; there is no write-mode threshold default. Do not run that command as part of preparing the review.
 
 After approval and the backfill, take file fingerprints immediately before and after another write invocation. Completed valid metadata must produce no writes or calls; abstained Topics remain absent and cached until the threshold/vocabulary is deliberately revised. Fixture tests already exercise this sequence without changing the archive.
 
-The weekly workflow has a dormant enrichment step after `scrape`, `continue-on-error: true`, response caching, and a review-report artifact. It runs only when repository variable `ENRICHMENT_ENABLED` equals `true`, and write mode requires `ENRICHMENT_TOPIC_THRESHOLD`. Leave both activation and the full write backfill pending review. Before enabling, separately configure/verify Actions secrets `ANTHROPIC_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`. Local credentials do not establish that Actions secrets exist. No secrets/variables were configured by this implementation. Complete the pre-activation checklist in [issue #14](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/14) before setting `ENRICHMENT_ENABLED=true`.
+The weekly workflow has an enrichment step after `scrape`, `continue-on-error: true`, response caching, and a review-report artifact. It runs only when repository variable `ENRICHMENT_ENABLED` equals `true`, and write mode requires `ENRICHMENT_TOPIC_THRESHOLD`. Both variables are set (`ENRICHMENT_ENABLED=true`, `ENRICHMENT_TOPIC_THRESHOLD=0.6`), and Actions secrets `ANTHROPIC_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are configured; the first enabled run on 2026-12-30 used all three successfully. Local credentials do not establish that Actions secrets exist. To pause weekly enrichment, set `ENRICHMENT_ENABLED` to anything other than `true`.
 
 Weekly ingestion retains default `COUNT=1000`; enrichment failure does not prevent new Questions being committed. Commits with newly added files name their dates; metadata-only changes use “Enrich interview question metadata”. This workflow does not deploy the site.
 
