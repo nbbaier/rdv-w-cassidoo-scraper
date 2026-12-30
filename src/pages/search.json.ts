@@ -1,5 +1,5 @@
 import { getCollection } from "astro:content";
-import { plainText } from "../lib/excerpt";
+import { excerptText, plainText } from "../lib/excerpt";
 
 export async function GET() {
   const questions = await getCollection("questions");
@@ -10,8 +10,8 @@ export async function GET() {
 
     return {
       date: question.data.date.toISOString().split("T")[0],
-      // Create a simple excerpt by removing markdown syntax and taking the first 200 chars
-      excerpt: `${stripped.slice(0, 200)}...`,
+      // The first 200 plain-text characters, without the shared lead-in
+      excerpt: `${excerptText(question.body ?? "").slice(0, 200)}...`,
       slug: question.id,
       // Title (when present) plus full plain-text body, lowercased, for
       // full-text search matching

@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import { topicLabel } from "../lib/topic-labels";
 
 interface Question {
   date: string;
@@ -19,6 +20,10 @@ interface Props {
 }
 
 const { questions, topics, years } = Astro.props;
+// The inline script cannot import, so it gets the display names as data.
+const topicLabels = Object.fromEntries(
+  topics.map((topic) => [topic, topicLabel(topic)])
+);
 
 // Initial state for server rendering (optional, but good for SEO/Flash of content)
 // We'll render the first page server-side.
@@ -140,7 +145,7 @@ const showingRange =
                       name="lucide:check"
                     />
                   </span>
-                  {topic}
+                  {topicLabel(topic)}
                 </div>
               ))}
             </div>
@@ -299,7 +304,7 @@ const showingRange =
               <div class="flex flex-wrap gap-1.5 mt-3">
                 {question.topics.map((topic) => (
                   <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-full">
-                    {topic}
+                    {topicLabel(topic)}
                   </span>
                 ))}
               </div>
@@ -343,7 +348,7 @@ const showingRange =
   </template>
 </div>
 
-<script define:vars={{ initialPageSize, questions }} is:inline>
+<script define:vars={{ initialPageSize, questions, topicLabels }} is:inline>
   let filteredQuestions = questions;
   let currentPage = 1;
   let pageSize = initialPageSize;
@@ -491,7 +496,7 @@ const showingRange =
       for (const topic of q.topics) {
         const pill =
           topicPillTemplate.content.firstElementChild.cloneNode(true);
-        pill.textContent = topic;
+        pill.textContent = topicLabels[topic] ?? topic;
         topicsEl.append(pill);
       }
     } else {
