@@ -1,120 +1,116 @@
 <!doctype html>
-<!--
-  Source for public/og.png, the image shown when a link to the archive is
-  shared. To regenerate: open this file in a browser at 1200 x 630 and save a
-  screenshot of the page as public/og.png.
-
-  The look is a nod to the newsletter's own preview image (monospace type on
-  white, scattered coloured marks), with question marks in place of its
-  crosses.
--->
+<!-- After bun install, open this file at 1200 × 630 (1x), wait for the fonts
+     and envelope to load, then capture the viewport as public/og.png. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <title>Social preview source</title>
+    <title>Cassidoo’s Interview Questions — social preview</title>
     <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
+      @font-face {
+        font-family: "Caveat Brush";
+        src: url("../node_modules/@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2");
+      }
+      @font-face {
+        font-family: Figtree;
+        font-weight: 300 900;
+        src: url("../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2");
       }
       body {
+        --ink: #163833;
         position: relative;
         width: 1200px;
         height: 630px;
-        overflow: hidden;
-        font-family: Menlo, Consolas, monospace;
-        color: #111;
-        background: #fff;
+        margin: 0;
+        color: var(--ink);
+        background-color: #e1f7eb;
+        background-image:
+          linear-gradient(#87bdaa55 2px, transparent 2px),
+          linear-gradient(90deg, #87bdaa55 2px, transparent 2px);
+        background-position: 6px 8px;
+        background-size: 36px 36px;
       }
-      .mark {
+      h1 {
         position: absolute;
-        font-size: 58px;
-        font-weight: 700;
-        line-height: 1;
-        transform: translate(-50%, -50%);
+        top: 86px;
+        left: 76px;
+        margin: 0;
+        font:
+          104px / 1 "Caveat Brush",
+          cursive;
+        letter-spacing: -0.015em;
+        text-shadow: 4px 4px white;
+        transform: rotate(-2deg);
+      }
+      h1 span {
+        display: block;
+        background: linear-gradient(
+          178deg,
+          transparent 55%,
+          #ffeb66 55% 91%,
+          transparent 91%
+        );
+      }
+      img {
+        position: absolute;
+        top: 66px;
+        right: 58px;
+        width: 285px;
+        filter: drop-shadow(5px 0 white) drop-shadow(-5px 0 white)
+          drop-shadow(0 5px white) drop-shadow(0 -5px white)
+          drop-shadow(5px 8px var(--ink));
+        transform: rotate(-22deg);
       }
       main {
         position: absolute;
-        top: 184px;
-        left: 84px;
+        right: 80px;
+        bottom: 88px;
+        left: 80px;
+        padding: 34px 42px;
+        font:
+          800 46px / 1.1 Figtree,
+          sans-serif;
+        letter-spacing: -0.03em;
+        background: #ffd8e6;
+        border: 4px solid;
+        border-radius: 5px 5px 48px 5px;
+        box-shadow: 8px 8px var(--ink);
       }
-      .line {
-        display: table;
-        padding: 0 14px;
-        background: #fff;
-      }
-      h1 {
-        font-size: 82px;
-        font-weight: 400;
-        line-height: 1.22;
-        letter-spacing: -0.01em;
+      main::before {
+        position: absolute;
+        top: -24px;
+        right: 8%;
+        width: 166px;
+        height: 48px;
+        content: "";
+        background:
+          repeating-linear-gradient(
+            45deg,
+            #ffffffad 0 12px,
+            #ffffff44 12px 24px
+          ),
+          #ffb7d1;
+        border: 2px solid #291e4944;
+        transform: rotate(5deg);
       }
       p {
-        margin-top: 26px;
-        font-size: 38px;
-        line-height: 1.5;
-        color: #8a8a8a;
+        margin: 16px 0 0;
+        font:
+          500 27px / 1.2 Figtree,
+          sans-serif;
+        letter-spacing: 0;
       }
-      .credit {
-        margin-top: 4px;
-        font-size: 26px;
+      p::before {
+        color: #90326b;
+        content: "✷ ";
       }
     </style>
   </head>
   <body>
+    <h1>Cassidoo’s <span>Interview Questions</span></h1>
+    <img alt="" src="../src/assets/envelope.svg">
     <main>
-      <h1>
-        <span class="line">cassidoo's interview</span>
-        <span class="line">questions</span>
-      </h1>
-      <p><span class="line">an unofficial, searchable archive</span></p>
-      <p class="credit">
-        <span class="line">questions &copy; Cassidy Williams</span>
-      </p>
+      An unofficial, searchable archive
+      <p>Questions © Cassidy Williams</p>
     </main>
-    <script>
-      "use strict";
-      const colors = [
-        "#e8eaf6",
-        "#4caf50",
-        "#ec407a",
-        "#e6b93c",
-        "#c8c8c8",
-        "#3d8fd6",
-      ];
-      const columnGap = 138;
-      const rowGap = 106;
-      const reach = { x: 22, y: 24 };
-      const lines = [...document.querySelectorAll(".line")].map((line) =>
-        line.getBoundingClientRect()
-      );
-      for (let row = 0; row < 6; row += 1) {
-        const offset = row % 2 === 0 ? 0 : columnGap / 2;
-        for (let column = 0; column < 10; column += 1) {
-          const mark = document.createElement("span");
-          mark.className = "mark";
-          mark.textContent = "?";
-          mark.style.left = `${56 + offset + column * columnGap}px`;
-          mark.style.top = `${44 + row * rowGap}px`;
-          mark.style.color = colors[(column + row * 4) % colors.length];
-          document.body.prepend(mark);
-          // Drop marks that would sit behind the text. The glyph is smaller
-          // than its box, so measure from the centre of the mark.
-          const box = mark.getBoundingClientRect();
-          const x = box.left + box.width / 2;
-          const y = box.top + box.height / 2;
-          const crowdsText = lines.some(
-            (line) =>
-              x + reach.x > line.left &&
-              x - reach.x < line.right &&
-              y + reach.y > line.top &&
-              y - reach.y < line.bottom
-          );
-          if (crowdsText) {
-            mark.remove();
-          }
-        }
-      }
-    </script>
   </body>
 </html>
