@@ -7,7 +7,10 @@ Source of truth for any agent working in this repo.
 A static web archive of interview questions from Cassidy Williams' (Cassidoo) weekly newsletter — a public, read-only archive, not a practice platform or product (see [GLOSSARY.md](./GLOSSARY.md) for identity and terms, [docs/launch.md](docs/launch.md) for the launch plan). Two parts:
 
 1. **Scraper** (`scraper/`): pulls newsletter content from Buttondown's RSS feed and writes one markdown file per issue.
-2. **Frontend** (`src/`): Astro static site that lists and renders the questions.
+2. **Enrichment** (`scraper/enrich.ts`): a separate pass that adds a Title and Topics to questions that lack them.
+3. **Frontend** (`src/`): Astro static site that lists and renders the questions.
+
+The site is live at <https://cassidoo-interview-archive.nico-baier.workers.dev>. **A push to `main` deploys it** (see **Automation**).
 
 ## Runtime & Package Manager
 
@@ -20,10 +23,12 @@ This project exclusively uses **Bun** (not Node.js, npm, or pnpm):
 
 ## Commands
 
-Scripts are in `package.json`. Two notes on `bun run scrape`:
+Scripts are in `package.json`. Notes:
 
-- It fetches `COUNT=1000` RSS items by default; keep that default (see **Numbering** below).
+- `bun run scrape` fetches `COUNT=1000` RSS items by default; keep that default (see **Numbering** below).
 - `COUNT=20 bun run scrape` is only safe when every item in that window already exists on disk.
+- `bun run enrich` is a dry run by default: it calls the providers and caches responses but writes no question file. See [docs/enrichment.md](docs/enrichment.md) before running it in write mode.
+- Build locally with `TZ=UTC bun run build`. Question pages format dates in the build machine's time zone, so a build elsewhere shows dates a day early ([issue #34](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/34)). CI runs in UTC.
 
 ## Code Style
 
@@ -57,9 +62,21 @@ Single-step pipeline driven by Buttondown's RSS feed (see [docs/adr/0001-rss-onl
    - Wraps the assembled fragment in a full HTML doc, runs it through `defuddle` → markdown, then `remark-unlink` to strip outbound links.
    - Returns `{ status: "ok" | "skipped" | "failed", ... }`.
 
+### Enrichment
+
+`bun run enrich` (`scraper/enrich.ts`) is independent of the scraper and idempotent (ADRs [0002](docs/adr/0002-enrichment-as-separate-idempotent-pass.md) and [0003](docs/adr/0003-clef-topics-and-haiku-titles.md); operations in [docs/enrichment.md](docs/enrichment.md)):
+
+- Topics come from Cloudflare Clef (`@cf/cloudflare/clef`), scored against the vocabulary in `src/topics.ts` and kept at or above a threshold (0.6 in production). Titles come from Claude Haiku 5.5 (`claude-haiku-5-5`). Both are direct HTTP requests, with no provider SDK.
+- It fills a missing `title` or `topics` field and never replaces an existing one or touches the body. To change a title, edit it; deleting it only makes the next run write a new one.
+- Both fields stay optional. A question with no Topic above the threshold stays untagged, and the UI handles a missing title or topics.
+- Responses are cached under `.cache/enrichment/responses`, keyed by the body, the prompt and the Topic definitions. Changing a definition in `src/topics.ts` therefore invalidates every cached score.
+- Credentials: `ANTHROPIC_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, from `.env` locally and Actions secrets in CI. Never print them.
+
 ### Frontend
 
-- **Framework**: Astro 7 (static site generation).
+- **Framework**: Astro 7 (static site generation), deployed as Cloudflare Workers static assets (`wrangler.jsonc`).
+- **Markdown**: Astro 7 processes Markdown with Sätteri, not remark. Plugins are Sätteri mdast plugins set in `astro.config.mjs`; `markdown.remarkPlugins` throws. (The scraper's own use of `remark` is unrelated.)
+- **Display fixes happen at render time**: `src/lib/strip-lead-in.ts` drops the newsletter's lead-in from question pages and `src/lib/excerpt.ts` builds card excerpts. Stored question bodies stay as extracted.
 - **Styling**: Tailwind CSS v4 via `@tailwindcss/vite`; global styles in `src/styles/global.css`.
 - **Look**: a sketchbook. Graph-paper page, taped pastel notes for cards and question pages, a hand-lettered masthead with an envelope illustration.
    - Most of it is plain CSS nested under `body` in `global.css`. Those rules override the Tailwind utility classes still in the markup (`.bg-card`, `.text-slate-500`, `.p-6`, `.items-start` and others), so changing a utility class in a component may have no visible effect. Check `global.css` first.
@@ -69,7 +86,7 @@ Single-step pipeline driven by Buttondown's RSS feed (see [docs/adr/0001-rss-onl
 - **Fonts**: Caveat Brush (masthead) and Figtree Variable (everything else), self-hosted through the `@fontsource/caveat-brush` and `@fontsource-variable/figtree` packages imported in `global.css`. The site makes no request to Google Fonts.
 - **Social preview**: `public/og.png` is one image shared by every page, captured from `docs/social-preview.html` at 1200 × 630. That file reads the fonts from `node_modules` and the envelope from `src/assets/`, so run `bun install` first. Update it when the masthead changes.
 - **Content**: Astro Content Collections, loaded from `src/content/questions/*.md`.
-   - Schema (`src/content.config.ts`): `{ url: string, date: Date, number: number }`.
+   - Schema (`src/content.config.ts`): `{ url: string, date: Date, number: number, title?: string, topics?: TopicId[] }`. A title is 1 to 60 characters; topics are 1 to 3 ids from `src/topics.ts`. `number` is no longer shown anywhere; the date is the public identity.
    - Files are named by date (`YYYY-MM-DD.md`); Astro derives slugs from filenames.
 - **Icons**: `astro-icon` with `@iconify-json/lucide`.
 
@@ -78,11 +95,16 @@ Single-step pipeline driven by Buttondown's RSS feed (see [docs/adr/0001-rss-onl
 ```
 scraper/
   ├── scrape.ts        # RSS fetch + driver loop
-  └── extract.ts       # extractQuestion + HTML→markdown plumbing
+  ├── extract.ts       # extractQuestion + HTML→markdown plumbing
+  ├── enrich.ts        # enrichment driver (Topics + Titles)
+  ├── enrichment-*.ts  # provider requests, frontmatter edits, report
+  └── evaluation/      # the model comparison behind ADR 0003 (historical)
 src/
   ├── content/
   │   └── questions/   # Generated markdown (one file per newsletter)
   ├── content.config.ts
+  ├── topics.ts                # Topic vocabulary and definitions, shared with the schema
+  ├── lib/                     # excerpt, lead-in removal, Topic display names (+ tests)
   ├── pages/
   │   ├── index.astro
   │   ├── 404.astro
@@ -103,6 +125,7 @@ docs/
   ├── adr/               # Architectural decisions (start at 0001)
   ├── agents/            # Agent skill configuration (issue tracker, triage labels, domain docs)
   ├── social-preview.html # Source of public/og.png
+  ├── enrichment.md      # Enrichment operations
   └── launch.md          # Launch plan and post-launch queue
 GLOSSARY.md              # Domain glossary — project identity and canonical terms
 ```
@@ -111,8 +134,15 @@ GLOSSARY.md              # Domain glossary — project identity and canonical te
 
 `.github/workflows/weekly-scrape.yml`:
 
-- Runs every Monday at 03:00 UTC (and on `workflow_dispatch`).
-- Steps: checkout → setup Bun → `bun install` → `bun run scrape` (uses the default `COUNT=1000`) → commit any new files in `src/content/questions/`.
+- Runs every Monday at 12:00 UTC (and on `workflow_dispatch`).
+- Steps: checkout → setup Bun → `bun install` → `bun run scrape` (uses the default `COUNT=1000`) → `bun run enrich` in write mode → commit any new or changed files in `src/content/questions/`.
+- The enrichment step runs only when the repository variable `ENRICHMENT_ENABLED` is `true`, takes its threshold from `ENRICHMENT_TOPIC_THRESHOLD`, and is `continue-on-error`: if it fails, the new question still publishes, untitled, and the run's `enrichment-report` artifact says why.
+
+`.github/workflows/deploy.yml`:
+
+- Runs on every push to `main`, after each Weekly Scrape run (a commit made by that workflow does not start a `push` run), and on `workflow_dispatch`.
+- Steps: build → check that every question page links to `buttondown.com/cassidoo` (the build fails without it) → `wrangler deploy`.
+- Before pushing to `main`, run the checks in **Testing & Validation**. After a deploy, allow up to a minute before checking the live site.
 
 ## Important Implementation Details
 
@@ -128,7 +158,13 @@ GLOSSARY.md              # Domain glossary — project identity and canonical te
 
 ## Testing & Validation
 
-There is no test suite. Validation = running `bun run check` (Ultracite/Biome) and `bun run check:astro` (content schema + TypeScript), plus eyeballing the summary line printed at the end of `bun run scrape` (a non-zero "failed" count generally means an issue without an interview segment, not a parser regression — but worth verifying).
+Run all of these before committing a change that a push would deploy:
+
+- `bun test`: unit tests beside the code (`scraper/enrich.test.ts`, `scraper/evaluation/core.test.ts`, `src/lib/*.test.ts`). There are none for `scraper/extract.ts` yet.
+- `bun run check` (Ultracite/Biome) and `bun run check:astro` (content schema + TypeScript).
+- `TZ=UTC bun run build`.
+
+After `bun run scrape`, also read the summary line it prints (a non-zero "failed" count generally means an issue without an interview segment, not a parser regression — but worth verifying).
 
 ## Agent skills
 
