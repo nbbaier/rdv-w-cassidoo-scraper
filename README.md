@@ -2,7 +2,7 @@
 
 A static, searchable web archive of the interview questions from Cassidy Williams' (Cassidoo) [weekly newsletter](https://buttondown.com/cassidoo/). Backlog and weekly updates are pulled from the newsletter's RSS feed and rendered as an Astro static site.
 
-> **Status:** live at <https://cassidoo-interview-archive.nico-baier.workers.dev> since 2026-12-29. Not announced yet: the site sends `noindex` until Cassidy has seen it. See [docs/launch.md](docs/launch.md).
+> **Status:** live at <https://cassidoo-interview-archive.nico-baier.workers.dev> since 2026-12-29. Cassidy was sent the link on 2026-12-30; the site sends `noindex` until she has seen it. See [docs/launch.md](docs/launch.md).
 
 ## How it works
 
