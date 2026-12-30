@@ -87,7 +87,7 @@ body {
 
 .archive > header h1 {
   width: fit-content;
-  margin-bottom: 16px;
+  margin-bottom: 22px;
   font:
     400 clamp(27px, 7vw, 72px) / 1 "Caveat Brush",
     cursive;
