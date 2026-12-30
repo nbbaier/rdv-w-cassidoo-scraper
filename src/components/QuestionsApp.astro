@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { topicLabel } from "../lib/topic-labels";
+import QuestionCard from "./QuestionCard.astro";
 
 interface Question {
   date: string;
@@ -276,76 +277,14 @@ const showingRange =
 
   <!-- Questions List -->
   <div class="flex flex-col gap-2" id="questions-list">
-    {initialQuestions.map((question) => (
-      <a href={`/questions/${question.slug}`}>
-        <div class="rounded-xl border shadow transition-all cursor-pointer group bg-card text-card-foreground hover:border-indigo-300 hover:shadow-md">
-          <div class="p-6">
-            <div class="flex gap-4 items-start mb-2">
-              {question.title && (
-                <h2 class="font-semibold text-slate-900 group-hover:text-indigo-700">
-                  {question.title}
-                </h2>
-              )}
-              <time class="ml-auto text-sm shrink-0 text-slate-400">
-                {question.date}
-              </time>
-            </div>
-            <div
-              class:list={[
-                "line-clamp-2",
-                question.title
-                  ? "text-sm text-slate-500"
-                  : "text-slate-700 group-hover:text-slate-900",
-              ]}
-            >
-              {question.excerpt}...
-            </div>
-            {question.topics.length > 0 && (
-              <div class="flex flex-wrap gap-1.5 mt-3">
-                {question.topics.map((topic) => (
-                  <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-full">
-                    {topicLabel(topic)}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </a>
-    ))}
+    {initialQuestions.map((question) => <QuestionCard question={question} />)}
   </div>
   <div class="hidden py-12 text-center text-slate-500" id="no-results">
     No questions found matching your search.
   </div>
 
-  <template id="question-card-template">
-    <a class="question-card-link" href="/questions">
-      <div
-        class="rounded-xl border shadow transition-all cursor-pointer group bg-card text-card-foreground hover:border-indigo-300 hover:shadow-md"
-      >
-        <div class="p-6">
-          <div class="flex gap-4 items-start mb-2">
-            <h2
-              class="question-card-title font-semibold text-slate-900 group-hover:text-indigo-700"
-            >
-              Title
-            </h2>
-            <time
-              class="question-card-date ml-auto text-sm shrink-0 text-slate-400"
-              >0000-00-00</time
-            >
-          </div>
-          <div class="question-card-excerpt line-clamp-2">...</div>
-          <div class="question-card-topics flex flex-wrap gap-1.5 mt-3"></div>
-        </div>
-      </div>
-    </a>
-  </template>
-  <template id="topic-pill-template">
-    <span
-      class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-full"
-    ></span>
-  </template>
+  <!-- The blank card the script clones: same component as the list above. -->
+  <template id="question-card-template"><QuestionCard /></template>
 </div>
 
 <script define:vars={{ initialPageSize, questions, topicLabels }} is:inline>
@@ -371,15 +310,6 @@ const showingRange =
   const questionCardTemplate = document.querySelector(
     "#question-card-template"
   );
-  const topicPillTemplate = document.querySelector("#topic-pill-template");
-
-  // Excerpt styling: muted under a Title, prominent when it stands alone.
-  const EXCERPT_WITH_TITLE = ["text-sm", "text-slate-500"];
-  const EXCERPT_WITHOUT_TITLE = [
-    "text-slate-700",
-    "group-hover:text-slate-900",
-  ];
-
   // Custom Select Logic
   function setupCustomSelect(triggerId, dropdownId, onSelect) {
     const trigger = document.querySelector(`#${triggerId}`);
@@ -485,17 +415,25 @@ const showingRange =
       titleEl.remove();
     }
 
+    // The blank card carries the excerpt classes for both cases.
     const excerptEl = card.querySelector(".question-card-excerpt");
     excerptEl.textContent = `${q.excerpt}...`;
     excerptEl.classList.add(
-      ...(q.title ? EXCERPT_WITH_TITLE : EXCERPT_WITHOUT_TITLE)
+      ...(q.title
+        ? excerptEl.dataset.titledClass
+        : excerptEl.dataset.untitledClass
+      ).split(" ")
     );
+    delete excerptEl.dataset.titledClass;
+    delete excerptEl.dataset.untitledClass;
 
+    // The blank card holds one empty pill to copy for each Topic.
     const topicsEl = card.querySelector(".question-card-topics");
+    const blankPill = topicsEl.firstElementChild;
+    blankPill.remove();
     if (q.topics.length > 0) {
       for (const topic of q.topics) {
-        const pill =
-          topicPillTemplate.content.firstElementChild.cloneNode(true);
+        const pill = blankPill.cloneNode(true);
         pill.textContent = topicLabels[topic] ?? topic;
         topicsEl.append(pill);
       }

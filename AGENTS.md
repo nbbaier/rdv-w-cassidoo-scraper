@@ -81,7 +81,9 @@ src/
   │   ├── search.json.ts
   │   └── questions/[slug].astro
   ├── layouts/Layout.astro
-  ├── components/QuestionsApp.astro
+  ├── components/
+  │   ├── QuestionsApp.astro   # list, search, filters, pagination
+  │   └── QuestionCard.astro   # the one copy of the card markup (list + script template)
   └── styles/
 docs/
   ├── adr/               # Architectural decisions (start at 0001)

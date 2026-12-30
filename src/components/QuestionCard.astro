@@ -1,0 +1,78 @@
+---
+import { topicLabel } from "../lib/topic-labels";
+
+interface CardQuestion {
+  date: string;
+  excerpt: string;
+  slug: string;
+  /** Null until the enrichment pass has titled the Question. */
+  title: string | null;
+  /** Empty when the Question has no accepted Topic. */
+  topics: string[];
+}
+
+interface Props {
+  /**
+   * Omit to render the blank card that the list script clones and fills in.
+   * This component is the only place the card's markup and classes live.
+   */
+  question?: CardQuestion;
+}
+
+const { question } = Astro.props;
+
+// Excerpt styling: muted under a Title, prominent when it stands alone.
+const excerptClass = {
+  titled: "text-sm text-slate-500",
+  untitled: "text-slate-700 group-hover:text-slate-900",
+};
+// A real card drops the Title and Topics elements it has nothing to put in.
+// The blank card keeps both, and one empty pill, for the script to fill or
+// remove.
+const showTitle = question ? Boolean(question.title) : true;
+const pills = question ? question.topics.map(topicLabel) : [""];
+---
+
+<a
+  class="question-card-link"
+  href={question ? `/questions/${question.slug}` : "/questions"}
+>
+  <div
+    class="rounded-xl border shadow transition-all cursor-pointer group bg-card text-card-foreground hover:border-indigo-300 hover:shadow-md"
+  >
+    <div class="p-6">
+      <div class="flex gap-4 items-start mb-2">
+        {showTitle && (
+          <h2 class="question-card-title font-semibold text-slate-900 group-hover:text-indigo-700">
+            {question?.title}
+          </h2>
+        )}
+        <time
+          class="question-card-date ml-auto text-sm shrink-0 text-slate-400"
+        >
+          {question?.date}
+        </time>
+      </div>
+      <div
+        data-titled-class={question ? undefined : excerptClass.titled}
+        data-untitled-class={question ? undefined : excerptClass.untitled}
+        class:list={[
+          "question-card-excerpt line-clamp-2",
+          question &&
+            (question.title ? excerptClass.titled : excerptClass.untitled),
+        ]}
+      >
+        {question && `${question.excerpt}...`}
+      </div>
+      {pills.length > 0 && (
+        <div class="question-card-topics flex flex-wrap gap-1.5 mt-3">
+          {pills.map((pill) => (
+            <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-full">
+              {pill}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</a>
