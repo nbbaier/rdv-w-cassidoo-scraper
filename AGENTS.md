@@ -28,7 +28,6 @@ Scripts are in `package.json`. Notes:
 - `bun run scrape` fetches `COUNT=1000` RSS items by default; keep that default (see **Numbering** below).
 - `COUNT=20 bun run scrape` is only safe when every item in that window already exists on disk.
 - `bun run enrich` is a dry run by default: it calls the providers and caches responses but writes no question file. See [docs/enrichment.md](docs/enrichment.md) before running it in write mode.
-- Build locally with `TZ=UTC bun run build`. Question pages format dates in the build machine's time zone, so a build elsewhere shows dates a day early ([issue #34](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/34)). CI runs in UTC.
 
 ## Code Style
 
@@ -166,7 +165,7 @@ Run all of these before committing a change that a push would deploy:
 
 - `bun test`: unit tests beside the code (`scraper/enrich.test.ts`, `scraper/evaluation/core.test.ts`, `src/lib/*.test.ts`). There are none for `scraper/extract.ts` yet.
 - `bun run check` (Ultracite/Biome) and `bun run check:astro` (content schema + TypeScript).
-- `TZ=UTC bun run build`.
+- `bun run build`.
 
 After `bun run scrape`, also read the summary line it prints (a non-zero "failed" count generally means an issue without an interview segment, not a parser regression — but worth verifying).
 

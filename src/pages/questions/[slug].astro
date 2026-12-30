@@ -27,6 +27,7 @@ const { Content } = await render(question);
 const date = new Date(question.data.date).toLocaleDateString("en-US", {
   day: "numeric",
   month: "long",
+  timeZone: "UTC",
   weekday: "long",
   year: "numeric",
 });
