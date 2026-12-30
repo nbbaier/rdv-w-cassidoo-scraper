@@ -83,7 +83,7 @@ Single-step pipeline driven by Buttondown's RSS feed (see [docs/adr/0001-rss-onl
    - Colours are custom properties set on `body`: `--paper`, `--ink`, `--muted`, `--highlight`, `--surface`. A note's colour is `--tint`, one of four, chosen by card position (`nth-child`) on the list and by `data-note` on a question page.
    - Question-page styles that are not shared with the cards live in `<style>` blocks in `src/pages/questions/[slug].astro`.
    - The 404 page and the footer still use the earlier indigo and slate classes ([issue #36](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/36)). There is no dark mode; the `.dark` variables in `global.css` are unused.
-- **Fonts**: Caveat Brush (masthead) and Figtree Variable (everything else), self-hosted through the `@fontsource/caveat-brush` and `@fontsource-variable/figtree` packages imported in `global.css`. The site makes no request to Google Fonts.
+- **Fonts**: Caveat Brush (masthead) and Figtree Variable (everything else), self-hosted from the `@fontsource/caveat-brush` and `@fontsource-variable/figtree` packages. `src/styles/fonts.css` declares the faces with `font-display: optional` instead of importing the packages' CSS, which uses `swap` and made the text visibly change font on load ([issue #39](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/39)). `Layout.astro` preloads the two Latin files; keep both in step if a font changes. On a slow first visit a page may keep the fallback fonts until the next page view. The site makes no request to Google Fonts.
 - **Social preview**: `public/og.png` is one image shared by every page, captured from `docs/social-preview.html` at 1200 × 630. That file reads the fonts from `node_modules` and the envelope from `src/assets/`, so run `bun install` first. Update it when the masthead changes.
 - **Content**: Astro Content Collections, loaded from `src/content/questions/*.md`.
    - Schema (`src/content.config.ts`): `{ url: string, date: Date, number: number, title?: string, topics?: TopicId[] }`. A title is 1 to 60 characters; topics are 1 to 3 ids from `src/topics.ts`. `number` is no longer shown anywhere; the date is the public identity.
@@ -116,9 +116,11 @@ src/
   │   ├── QuestionsApp.astro   # list, search, filters, and the script that redraws the list
   │   ├── QuestionCard.astro   # the one copy of the card markup (list + script template)
   │   └── PageNavigation.astro # page controls, rendered above and below the list
-  └── styles/global.css        # theme and nearly all of the site's look
+  └── styles/
+      ├── fonts.css            # @font-face rules, imported by global.css
+      └── global.css           # theme and nearly all of the site's look
 public/
-  ├── _headers                 # sends noindex; delete only after the announcement (issue #25)
+  ├── _headers                 # noindex (remove that rule only after the announcement, issue #25) and /_astro/ caching
   ├── favicon.svg, apple-touch-icon.png
   └── og.png                   # social preview image
 docs/
