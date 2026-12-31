@@ -162,6 +162,7 @@ GLOSSARY.md              # Domain glossary — project identity and canonical te
    - [issue #26](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/26): `2017-09-10`, `2017-12-18`, `2018-06-12`, `2019-01-07`, `2020-03-31`.
    - [issue #43](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/43): `2018-06-25`, `2018-12-03`, `2018-12-18`, `2021-10-04`.
    - [issue #50](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/50): `2020-02-24`, `2020-10-19`, `2021-09-20`, `2022-10-24`, `2022-10-31`, `2022-11-28`, `2023-02-20`, `2024-05-06`, `2025-07-14`, `2025-10-13`.
+   - [issue #53](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/53) (sponsor text removed: opening credit lines and trailing blurbs): `2021-04-19`, `2021-04-26`, `2021-07-12`, `2021-07-26`, `2021-08-23`, `2021-11-01`, `2021-11-15`, `2021-12-13`, `2021-12-20`, `2022-01-10`, `2022-01-17`, `2022-01-31`, `2022-02-07`, `2022-04-04`, `2022-04-18`, `2022-08-29`. A newly scraped issue with a sponsor keeps its sponsor text until it is removed by hand.
 - **Numbering**: `number` is a synthetic ordinal — index of the item in the oldest-first sort across all items the feed returned. This is why CI uses the default `COUNT=1000`: if the feed window doesn't cover the entire archive, new issues are numbered relative to the window (e.g. `20`) instead of continuing the global sequence (e.g. `458`).
 - **Date format**: ISO 8601 `YYYY-MM-DD`, derived from the RSS `<pubDate>`.
 - **Key dependencies**:
