@@ -453,7 +453,8 @@ const showingRange =
 
     // Filter by search term
     if (searchTerm) {
-      const term = searchTerm.toLowerCase();
+      // The index stores whitespace runs as one space, so the query must too.
+      const term = searchTerm.toLowerCase().replace(/\s+/gu, " ");
       if (searchIndex.length > 0) {
         const matchingSlugs = new Set();
         for (const item of searchIndex) {
