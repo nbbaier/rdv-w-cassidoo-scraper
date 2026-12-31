@@ -143,6 +143,11 @@ GLOSSARY.md              # Domain glossary — project identity and canonical te
 - Steps: checkout → setup Bun → `bun install` → `bun run scrape` (uses the default `COUNT=1000`) → `bun run enrich` in write mode → commit any new or changed files in `src/content/questions/`.
 - The enrichment step runs only when the repository variable `ENRICHMENT_ENABLED` is `true`, takes its threshold from `ENRICHMENT_TOPIC_THRESHOLD`, and is `continue-on-error`: if it fails, the new question still publishes with whatever metadata succeeded, and the run's `enrichment-report` artifact says why. Every weekly run retries missing fields across the archive; stored empty Topics are complete and do not depend on response-cache retention.
 
+`.github/workflows/ci.yml`:
+
+- Runs on every pull request and push to `main` (Weekly Scrape commits use `GITHUB_TOKEN`, so they do not trigger it). Does not gate `deploy.yml`.
+- Steps: `bun run check`, `bun run check:astro`, `bun test`, `bun run build` + Question attribution check, and an offline `lychee` link check over root `*.md` and `docs/**/*.md`.
+
 `.github/workflows/deploy.yml`:
 
 - Runs on every push to `main`, after each Weekly Scrape run (a commit made by that workflow does not start a `push` run), and on `workflow_dispatch`.
@@ -169,6 +174,8 @@ Run all of these before committing a change that a push would deploy:
 - `bun test`: unit tests beside the code (`scraper/enrich.test.ts`, `scraper/evaluation/core.test.ts`, `src/lib/*.test.ts`). There are none for `scraper/extract.ts` yet.
 - `bun run check` (Ultracite/Biome) and `bun run check:astro` (content schema + TypeScript).
 - `bun run build`.
+
+`.github/workflows/ci.yml` runs these checks, the Question attribution check, and an offline Markdown link check automatically on pull requests and pushes to `main`.
 
 After `bun run scrape`, also read the summary line it prints (a non-zero "failed" count generally means an issue without an interview segment, not a parser regression — but worth verifying).
 
