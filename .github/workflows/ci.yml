@@ -4,13 +4,14 @@ on:
   push:
     branches: [ main ]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -52,8 +53,8 @@ jobs:
           fi
 
       - name: Check Markdown links
-        # Offline check over root Markdown and docs/ only; generated Question
-        # files under src/content/questions/ are not scanned as link sources.
+        # Offline check over root Markdown, docs/, and scraper/ only; generated
+        # Question files under src/content/questions/ are not scanned as link sources.
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --offline --no-progress './*.md' 'docs/**/*.md'
+          args: --offline --no-progress --include-fragments './*.md' 'docs/**/*.md' 'scraper/**/*.md'

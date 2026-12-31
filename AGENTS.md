@@ -145,8 +145,8 @@ GLOSSARY.md              # Domain glossary — project identity and canonical te
 
 `.github/workflows/ci.yml`:
 
-- Runs on every pull request and push to `main` (Weekly Scrape commits use `GITHUB_TOKEN`, so they do not trigger it). Does not gate `deploy.yml`.
-- Steps: `bun run check`, `bun run check:astro`, `bun test`, `bun run build` + Question attribution check, and an offline `lychee` link check over root `*.md` and `docs/**/*.md`.
+- Runs on every pull request, push to `main`, and `workflow_dispatch` (Weekly Scrape commits use `GITHUB_TOKEN`, so they do not trigger it). Does not gate `deploy.yml`.
+- Steps: `bun run check`, `bun run check:astro`, `bun test`, `bun run build` + Question attribution check, and an offline `lychee` link check (including heading fragments) over root `*.md`, `docs/**/*.md`, and `scraper/**/*.md`.
 
 `.github/workflows/deploy.yml`:
 
@@ -175,7 +175,7 @@ Run all of these before committing a change that a push would deploy:
 - `bun run check` (Ultracite/Biome) and `bun run check:astro` (content schema + TypeScript).
 - `bun run build`.
 
-`.github/workflows/ci.yml` runs these checks, the Question attribution check, and an offline Markdown link check automatically on pull requests and pushes to `main`.
+`.github/workflows/ci.yml` runs these checks automatically (see **Automation** above).
 
 After `bun run scrape`, also read the summary line it prints (a non-zero "failed" count generally means an issue without an interview segment, not a parser regression — but worth verifying).
 
