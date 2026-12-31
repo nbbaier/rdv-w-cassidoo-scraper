@@ -75,7 +75,7 @@ Single-step pipeline driven by Buttondown's RSS feed (see [docs/adr/0001-rss-onl
 
 - **Framework**: Astro 7 (static site generation), deployed as Cloudflare Workers static assets (`wrangler.jsonc`).
 - **Markdown**: Astro 7 processes Markdown with Sätteri, not remark. Plugins are Sätteri mdast plugins set in `astro.config.mjs`; `markdown.remarkPlugins` throws. (The scraper's own use of `remark` is unrelated.)
-- **Display fixes happen at render time**: `src/lib/strip-lead-in.ts` drops the newsletter's lead-in from question pages and `src/lib/excerpt.ts` produces the plain text for card excerpts, page descriptions and the search index. Stored question bodies stay as extracted.
+- **Display fixes happen at render time**: `src/lib/strip-lead-in.ts` drops the newsletter's lead-in from question pages and `src/lib/excerpt.ts` produces the plain text for card excerpts, page descriptions and the search index. Stored question bodies stay as extracted, aside from the hand-written and hand-corrected exceptions listed below.
    - `excerpt.ts` parses the body with Sätteri directly, outside the `astro.config.mjs` pipeline, with GFM on and smart punctuation off.
    - `satteri` is pinned in `package.json` to the version Astro resolves. Bump it together with Astro: a mismatch installs two copies, and pages and previews then parse differently with no build error.
 - **Styling**: Tailwind CSS v4 via `@tailwindcss/vite`; global styles in `src/styles/global.css`.
@@ -158,7 +158,10 @@ GLOSSARY.md              # Domain glossary — project identity and canonical te
 
 - **Re-scraping**: `scraper/scrape.ts` skips files that already exist. To re-extract an issue, delete the corresponding `src/content/questions/{date}.md` first.
 - **Six hand-written question files — do NOT delete**: `2017-10-01`, `2017-10-09`, `2017-10-16`, `2017-10-23`, `2018-01-22`, `2018-07-16`. Buttondown's RSS HTML for these issues closes wrapper `<div>`s before the answer's `<pre>` block, splitting the interview section across DOM levels; `extractQuestion` sees only the answer intro and misclassifies them as `answers-only`. The delete-to-rescrape contract does not hold for them — a re-scrape skips them again instead of regenerating. Full diagnosis and durable-fix options: [issue #17](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/17).
-- **Hand-corrected question files — do NOT delete**: `2017-09-10`, `2017-12-18`, `2018-06-12`, `2019-01-07`, `2020-03-31`. The extractor gets the text of these issues wrong or incomplete, so a re-scrape would bring the bad text back. Details: [issue #26](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/26).
+- **Hand-corrected question files — do NOT delete**: The extractor gets the text of these issues wrong or incomplete (or keeps unwanted escapes/sponsor copy), so a re-scrape would bring the old text back:
+   - [issue #26](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/26): `2017-09-10`, `2017-12-18`, `2018-06-12`, `2019-01-07`, `2020-03-31`.
+   - [issue #43](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/43): `2018-06-25`, `2018-12-03`, `2018-12-18`, `2021-10-04`.
+   - [issue #50](https://github.com/nbbaier/rdv-w-cassidoo-scraper/issues/50): `2020-02-24`, `2020-10-19`, `2021-09-20`, `2022-10-24`, `2022-10-31`, `2022-11-28`, `2023-02-20`, `2024-05-06`, `2025-07-14`, `2025-10-13`.
 - **Numbering**: `number` is a synthetic ordinal — index of the item in the oldest-first sort across all items the feed returned. This is why CI uses the default `COUNT=1000`: if the feed window doesn't cover the entire archive, new issues are numbered relative to the window (e.g. `20`) instead of continuing the global sequence (e.g. `458`).
 - **Date format**: ISO 8601 `YYYY-MM-DD`, derived from the RSS `<pubDate>`.
 - **Key dependencies**:
