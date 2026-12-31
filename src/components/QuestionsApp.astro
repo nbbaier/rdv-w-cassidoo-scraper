@@ -235,7 +235,13 @@ const showingRange =
   let selectedYear = "";
   let selectedTopic = "";
   let searchIndex =
-    /** @type {{ slug: string; date: string; excerpt: string; text: string }[]} */ ([]);
+    /** @type {{ slug: string; date: string; excerpt: string; text: string; plainText: string }[]} */ ([]);
+  const NON_ALNUM_RUN = /[^\p{L}\p{N}]+/gu;
+  const WHITESPACE_RUN = /\s+/gu;
+
+  function stripPunctuation(text) {
+    return text.toLowerCase().replace(NON_ALNUM_RUN, " ").trim();
+  }
 
   // DOM Elements
   const searchInput = document.querySelector("#search-input");
@@ -393,10 +399,17 @@ const showingRange =
   fetch("/search.json")
     .then((res) => res.json())
     .then((data) => {
-      searchIndex =
+      const items =
         /** @type {{ slug: string; date: string; excerpt: string; text: string }[]} */ (
           data
         );
+      searchIndex = items.map((item) => ({
+        ...item,
+        plainText: stripPunctuation(item.text),
+      }));
+      if (searchTerm) {
+        filterQuestions();
+      }
     })
     .catch((err) => console.error("Failed to load search index", err));
 
@@ -454,12 +467,17 @@ const showingRange =
     // Filter by search term
     if (searchTerm) {
       // The index stores whitespace runs as one space, so the query must too.
-      const term = searchTerm.toLowerCase().replace(/\s+/gu, " ");
+      const term = searchTerm.toLowerCase().replace(WHITESPACE_RUN, " ");
+      const plainTerm = stripPunctuation(term);
+      // Only check the punctuation-stripped form when the query has no
+      // punctuation; queries like `arr[` or `n*n` stay literal.
+      const matchPlain = plainTerm.length > 0 && plainTerm === term.trim();
       if (searchIndex.length > 0) {
         const matchingSlugs = new Set();
         for (const item of searchIndex) {
           if (
             item.text.includes(term) ||
+            (matchPlain && item.plainText.includes(plainTerm)) ||
             item.date.includes(term) ||
             item.slug.includes(term)
           ) {
@@ -475,7 +493,10 @@ const showingRange =
           (q) =>
             q.date.includes(term) ||
             q.excerpt.toLowerCase().includes(term) ||
-            (q.title ?? "").toLowerCase().includes(term)
+            (q.title ?? "").toLowerCase().includes(term) ||
+            (matchPlain &&
+              (stripPunctuation(q.excerpt).includes(plainTerm) ||
+                stripPunctuation(q.title ?? "").includes(plainTerm)))
         );
       }
     }
