@@ -58,6 +58,33 @@ describe("plainText", () => {
     );
   });
 
+  it.each([
+    ["strong", "**Given `n`, print**", "Given n, print"],
+    ["emphasis", "*Given `n`, print*", "Given n, print"],
+    ["delete", "~~Given `n`, print~~", "Given n, print"],
+    ["link", "[Given `n`, print](https://example.com)", "Given n, print"],
+    [
+      "linkReference",
+      "[Given `n`, print][ref]\n\n[ref]: https://example.com",
+      "Given n, print",
+    ],
+    ["heading", "## Given `n`, print", "Given n, print"],
+    ["tableCell", "| Given `n`, print |\n| - |", "Given n, print"],
+    [
+      "imageReference",
+      "![an array][ref]\n\n[ref]: https://example.com/image.png",
+      "an array",
+    ],
+  ])("does not separate inline text inside %s", (_type, markdown, expected) => {
+    expect(plainText(markdown)).toBe(expected);
+  });
+
+  it("keeps a leading block between thematic breaks", () => {
+    expect(plainText("---\nfirst: line\n---\n\nSecond")).toBe(
+      "first: line Second"
+    );
+  });
+
   it("decodes Markdown escapes and entities, keeping literal punctuation", () => {
     expect(
       plainText(String.raw`\# C# uses a_b, 2*3, (x), \[y\], \* and &amp;.`)

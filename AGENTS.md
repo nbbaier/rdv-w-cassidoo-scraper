@@ -75,7 +75,9 @@ Single-step pipeline driven by Buttondown's RSS feed (see [docs/adr/0001-rss-onl
 
 - **Framework**: Astro 7 (static site generation), deployed as Cloudflare Workers static assets (`wrangler.jsonc`).
 - **Markdown**: Astro 7 processes Markdown with Sätteri, not remark. Plugins are Sätteri mdast plugins set in `astro.config.mjs`; `markdown.remarkPlugins` throws. (The scraper's own use of `remark` is unrelated.)
-- **Display fixes happen at render time**: `src/lib/strip-lead-in.ts` drops the newsletter's lead-in from question pages and `src/lib/excerpt.ts` builds card excerpts. Stored question bodies stay as extracted.
+- **Display fixes happen at render time**: `src/lib/strip-lead-in.ts` drops the newsletter's lead-in from question pages and `src/lib/excerpt.ts` produces the plain text for card excerpts, page descriptions and the search index. Stored question bodies stay as extracted.
+   - `excerpt.ts` parses the body with Sätteri directly, outside the `astro.config.mjs` pipeline, with GFM on and smart punctuation off.
+   - `satteri` is pinned in `package.json` to the version Astro resolves. Bump it together with Astro: a mismatch installs two copies, and pages and previews then parse differently with no build error.
 - **Styling**: Tailwind CSS v4 via `@tailwindcss/vite`; global styles in `src/styles/global.css`.
 - **Look**: a sketchbook. Graph-paper page, taped pastel notes for cards and question pages, a hand-lettered masthead with an envelope illustration.
    - Most of it is plain CSS in `global.css`, written against named classes: `.sketch-control` for inputs and buttons, `.question-card*` for the cards, `.question-sheet` for a question page, and `.archive > header` and `.archive > footer` for the masthead and footer. The markup keeps Tailwind utilities mostly for layout (flex, gaps, sizes). Give a new control the look by adding `.sketch-control`, not by styling `input` or `button` globally.

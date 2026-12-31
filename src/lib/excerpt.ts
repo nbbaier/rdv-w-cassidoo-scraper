@@ -41,9 +41,12 @@ function textContent(node: TextNode): string {
  * Read Markdown's text and code values, preserving literal punctuation and
  * decoded escapes. Block boundaries and whitespace become a single space.
  * GFM matches the question-page parser; typography stays as the author wrote it.
+ * The body has no frontmatter left, so a leading `---` block is content.
  */
 export function plainText(body: string): string {
-  const tree = markdownToMdast(body, { features: { gfm: true } });
+  const tree = markdownToMdast(body, {
+    features: { frontmatter: false, gfm: true },
+  });
   return textContent(tree).replace(/\s+/gu, " ").trim();
 }
 
