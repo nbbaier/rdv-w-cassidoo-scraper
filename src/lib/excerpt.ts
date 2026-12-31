@@ -1,13 +1,50 @@
-/**
- * Strips basic markdown syntax and collapses whitespace into a single
- * plain-text line, suitable for excerpts and full-text search matching.
- */
-const MARKDOWN_CHARS = /[#*`[\]()]/gu;
+import { markdownToMdast } from "satteri";
+
+/** The fields this text reader consumes from the Markdown tree. */
+interface TextNode {
+  alt?: string | null;
+  children?: TextNode[];
+  type: string;
+  value?: string;
+}
+
 const SECTION_HEADING = /^\s*#+\s*Interview question of the week\s*/iu;
 const LEAD_IN = /^This week[’']s question:\\?\s*/u;
 
+function textContent(node: TextNode): string {
+  switch (node.type) {
+    case "text":
+    case "inlineCode":
+    case "code":
+      return node.value ?? "";
+    case "break":
+    case "thematicBreak":
+      return " ";
+    case "image":
+    case "imageReference":
+      return node.alt ?? "";
+    case "emphasis":
+    case "paragraph":
+    case "heading":
+    case "tableCell":
+    case "strong":
+    case "delete":
+    case "link":
+    case "linkReference":
+      return node.children?.map(textContent).join("") ?? "";
+    default:
+      return node.children?.map(textContent).join(" ") ?? "";
+  }
+}
+
+/**
+ * Read Markdown's text and code values, preserving literal punctuation and
+ * decoded escapes. Block boundaries and whitespace become a single space.
+ * GFM matches the question-page parser; typography stays as the author wrote it.
+ */
 export function plainText(body: string): string {
-  return body.replace(MARKDOWN_CHARS, "").replace(/\n+/gu, " ").trim();
+  const tree = markdownToMdast(body, { features: { gfm: true } });
+  return textContent(tree).replace(/\s+/gu, " ").trim();
 }
 
 /**
