@@ -235,7 +235,19 @@ const showingRange =
   let selectedYear = "";
   let selectedTopic = "";
   let searchIndex =
-    /** @type {{ slug: string; date: string; excerpt: string; text: string }[]} */ ([]);
+    /** @type {{ slug: string; date: string; excerpt: string; text: string; wordsText: string }[]} */ ([]);
+  const NON_ALNUM_RUN = /[^\p{L}\p{N}]+/gu;
+  const WHITESPACE_RUN = /\s+/gu;
+  // Anything outside letters, numbers, whitespace and sentence punctuation is
+  // treated as code punctuation so queries like `arr[`, `n*n` and `-1` stay
+  // literal. A dot between alphanumerics (`3.5`, `arr.length`, `e.g.`) also
+  // stays literal.
+  const CODE_PUNCTUATION = /[^\p{L}\p{N}\s,.;:!?'‘’"“”]/u;
+  const INTERNAL_DOT = /[\p{L}\p{N}]\.[\p{L}\p{N}]/u;
+
+  function toWords(text) {
+    return ` ${text.toLowerCase().replace(NON_ALNUM_RUN, " ").trim()} `;
+  }
 
   // DOM Elements
   const searchInput = document.querySelector("#search-input");
@@ -393,10 +405,17 @@ const showingRange =
   fetch("/search.json")
     .then((res) => res.json())
     .then((data) => {
-      searchIndex =
+      const items =
         /** @type {{ slug: string; date: string; excerpt: string; text: string }[]} */ (
           data
         );
+      searchIndex = items.map((item) => ({
+        ...item,
+        wordsText: toWords(item.text),
+      }));
+      if (searchTerm) {
+        filterQuestions();
+      }
     })
     .catch((err) => console.error("Failed to load search index", err));
 
@@ -454,12 +473,22 @@ const showingRange =
     // Filter by search term
     if (searchTerm) {
       // The index stores whitespace runs as one space, so the query must too.
-      const term = searchTerm.toLowerCase().replace(/\s+/gu, " ");
+      const term = searchTerm.toLowerCase().replace(WHITESPACE_RUN, " ");
+      const wordsTerm = term.replace(NON_ALNUM_RUN, " ");
+      // Only check the words form when the query has no code punctuation;
+      // queries like `arr[`, `n*n`, `3.5`, `arr.length` and `-1` stay literal.
+      const matchWords =
+        wordsTerm.trim().length > 0 &&
+        !CODE_PUNCTUATION.test(term) &&
+        !INTERNAL_DOT.test(term);
+      const matchesText = (literal, words) =>
+        literal.includes(term) ||
+        (matchWords && (words ?? toWords(literal)).includes(wordsTerm));
       if (searchIndex.length > 0) {
         const matchingSlugs = new Set();
         for (const item of searchIndex) {
           if (
-            item.text.includes(term) ||
+            matchesText(item.text, item.wordsText) ||
             item.date.includes(term) ||
             item.slug.includes(term)
           ) {
@@ -474,8 +503,8 @@ const showingRange =
         filteredQuestions = filteredQuestions.filter(
           (q) =>
             q.date.includes(term) ||
-            q.excerpt.toLowerCase().includes(term) ||
-            (q.title ?? "").toLowerCase().includes(term)
+            matchesText(q.excerpt.toLowerCase()) ||
+            matchesText((q.title ?? "").toLowerCase())
         );
       }
     }
