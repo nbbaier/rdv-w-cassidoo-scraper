@@ -12,6 +12,12 @@ _Avoid_: post, article, email
 The "interview question of the week" segment extracted from an Issue — the prompt plus its examples. Exactly one per Issue (when present).
 _Avoid_: problem, challenge, exercise
 
+**Repeat**:
+A **Question** that asks for the same computation as an earlier **Question**, even when the wording or story changes. All Questions that ask for the same computation form one group.
+
+**Variant**:
+A **Question** closely related to another **Question** that changes what the solver must implement. Sharing a **Topic** or a possible algorithm alone is insufficient. A Variant of one **Question** is a Variant of all its **Repeats**.
+
 **Answers-only Issue**:
 An Issue containing only answers to a previous Question and no new one. No genuine example is currently known — the six Issues once believed to be answers-only all contained Questions.
 
