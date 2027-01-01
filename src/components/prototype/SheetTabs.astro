@@ -1,0 +1,29 @@
+---
+// Design C: folder tabs on the sheet, one for each time it was asked.
+import { formatDate, timesAsked } from "./repeats";
+
+interface Props {
+  current: string;
+  group: string[];
+}
+
+const { current, group } = Astro.props;
+---
+
+<nav
+  aria-label="Dates this question was asked"
+  class="repeat-tabs"
+  data-only="c"
+>
+  <span class="repeat-tabs-label">{timesAsked(group.length)}</span>
+  <div>
+    {group.map((id) => (
+      <a
+        aria-current={id === current ? "page" : undefined}
+        href={`/questions/${id}`}
+      >
+        {formatDate(id, "short")}
+      </a>
+    ))}
+  </div>
+</nav>

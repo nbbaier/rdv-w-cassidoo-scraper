@@ -4,6 +4,8 @@ import { topicLabel } from "../lib/topic-labels";
 interface CardQuestion {
   date: string;
   excerpt: string;
+  /** Date of the first asking, on later Questions in a Repeat group. */
+  firstAsked: string | null;
   slug: string;
   /** Null until the enrichment pass has titled the Question. */
   title: string | null;
@@ -30,6 +32,8 @@ const excerptClass = {
 // The blank card keeps both, and one empty pill, for the script to fill or
 // remove.
 const showTitle = question ? Boolean(question.title) : true;
+// PROTOTYPE (#35): the blank card keeps every marker for the script to fill.
+const showRepeat = question ? Boolean(question.firstAsked) : true;
 const pills = question ? question.topics.map(topicLabel) : [""];
 ---
 
@@ -41,7 +45,17 @@ const pills = question ? question.topics.map(topicLabel) : [""];
     <div class="question-card-body">
       <div class="mb-2 flex flex-col-reverse items-start gap-3">
         {showTitle && <h2 class="question-card-title">{question?.title}</h2>}
-        <time class="question-card-date shrink-0">{question?.date}</time>
+        <div class="flex flex-wrap gap-x-3 gap-y-1">
+          <time class="question-card-date shrink-0">{question?.date}</time>
+          {showRepeat && (
+              <span class="card-asked-before" data-only="a" data-repeat>
+                Asked before
+              </span>
+              <span class="card-first-asked" data-only="c" data-repeat>
+                first asked <span data-first-asked>{question?.firstAsked}</span>
+              </span>
+          )}
+        </div>
       </div>
       <div
         data-titled-class={question ? undefined : excerptClass.titled}
@@ -62,5 +76,15 @@ const pills = question ? question.topics.map(topicLabel) : [""];
         </div>
       )}
     </div>
+    {showRepeat && (
+      <span class="card-stamp" data-only="d" data-repeat>
+        Asked before
+      </span>
+    )}
   </div>
+  {showRepeat && (
+    <div class="card-under-sheet" data-only="b" data-repeat>
+      Asked before, on <span data-first-asked>{question?.firstAsked}</span>
+    </div>
+  )}
 </a>

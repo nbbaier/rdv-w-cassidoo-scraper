@@ -1,0 +1,44 @@
+---
+// Design D: open the other wording beside this one, without leaving the page.
+import { type CollectionEntry, render } from "astro:content";
+import { formatDate } from "./repeats";
+
+interface Props {
+  question: CollectionEntry<"questions">;
+  repeats: CollectionEntry<"questions">[];
+}
+
+const { question, repeats } = Astro.props;
+const versions = await Promise.all(
+  repeats.map(async (repeat) => ({
+    Content: (await render(repeat)).Content,
+    repeat,
+  }))
+);
+---
+
+<div class="compare-panel" data-only="d" hidden id="compare-panel">
+  {versions.map(({ Content, repeat }) => (
+    <section aria-label={`Asked on ${formatDate(repeat.id)}`}>
+      <a href={`/questions/${repeat.id}`}>{formatDate(repeat.id)} →</a>
+      {repeat.data.title !== question.data.title && (
+        <h2>{repeat.data.title}</h2>
+      )}
+      <div class="markdown-content">
+        <Content />
+      </div>
+    </section>
+  ))}
+</div>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("#compare-toggle");
+  const panel = document.querySelector<HTMLElement>("#compare-panel");
+  button?.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(open));
+    if (panel) {
+      panel.hidden = !open;
+    }
+  });
+</script>

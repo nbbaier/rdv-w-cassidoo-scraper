@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { prototypeRepeats } from "../components/prototype/repeats";
 import QuestionsApp from "../components/QuestionsApp.astro";
 import Layout from "../layouts/Layout.astro";
 import { excerptText } from "../lib/excerpt";
@@ -7,9 +8,17 @@ import { excerptText } from "../lib/excerpt";
 const questions = await getCollection("questions");
 questions.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
+const repeats = prototypeRepeats(questions.map((q) => q.id));
+// The date of the first asking, for later Questions in a Repeat group only.
+const firstAsked = (id: string) => {
+  const first = repeats.get(id)?.[0];
+  return first && first !== id ? first : null;
+};
+
 const questionsData = questions.map((q) => ({
   date: q.data.date.toISOString().split("T")[0],
   excerpt: excerptText(q.body ?? "").slice(0, 150),
+  firstAsked: firstAsked(q.id),
   slug: q.id,
   title: q.data.title ?? null,
   topics: q.data.topics ?? [],

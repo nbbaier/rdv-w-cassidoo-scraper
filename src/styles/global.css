@@ -181,7 +181,7 @@ button.sketch-control:hover {
   padding-top: 12px;
 }
 
-:is(.question-card-link, .question-sheet) {
+:is(.question-card-link, .question-sheet, .repeat-tabs-tint) {
   --tint: #ffb7d1;
   min-width: 0;
   overflow-wrap: anywhere;

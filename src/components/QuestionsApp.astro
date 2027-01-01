@@ -7,6 +7,8 @@ import QuestionCard from "./QuestionCard.astro";
 interface Question {
   date: string;
   excerpt: string;
+  /** Date of the first asking, on later Questions in a Repeat group. */
+  firstAsked: string | null;
   slug: string;
   /** Null until the enrichment pass has titled the Question. */
   title: string | null;
@@ -362,6 +364,17 @@ const showingRange =
     const link = card.querySelector(".question-card-link");
     link.href = `/questions/${q.slug}`;
     card.querySelector(".question-card-date").textContent = q.date;
+
+    for (const el of card.querySelectorAll("[data-repeat]")) {
+      if (q.firstAsked) {
+        const dateEl = el.querySelector("[data-first-asked]");
+        if (dateEl) {
+          dateEl.textContent = q.firstAsked;
+        }
+      } else {
+        el.remove();
+      }
+    }
 
     // Title and Topics are optional: drop their elements when absent so an
     // unenriched Question renders exactly as it did before enrichment.

@@ -1,0 +1,25 @@
+---
+// Design A: one plain sentence under the date.
+import type { CollectionEntry } from "astro:content";
+import { formatDate } from "./repeats";
+
+interface Props {
+  question: CollectionEntry<"questions">;
+  repeats: CollectionEntry<"questions">[];
+}
+
+const { question, repeats } = Astro.props;
+---
+
+<p class="repeat-line" data-only="a">
+  Also asked on{" "}
+  {repeats.map((repeat, index) => (
+    <>
+      {index > 0 && (index === repeats.length - 1 ? " and " : ", ")}
+      <a href={`/questions/${repeat.id}`}>{formatDate(repeat.id)}</a>
+      {repeat.data.title && repeat.data.title !== question.data.title && (
+        <> as “{repeat.data.title}”</>
+      )}
+    </>
+  ))}
+</p>

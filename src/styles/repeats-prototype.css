@@ -1,0 +1,270 @@
+/* PROTOTYPE (#35): delete with src/components/prototype. */
+
+html:not([data-design="a"]) [data-only="a"],
+html:not([data-design="b"]) [data-only="b"],
+html:not([data-design="c"]) [data-only="c"],
+html:not([data-design="d"]) [data-only="d"] {
+  display: none !important;
+}
+
+/* Switcher: deliberately not part of the sketchbook. */
+.design-switcher {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  z-index: 100;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 8px 14px;
+  font: 12px / 1.5 system-ui;
+  color: white;
+  background: #111;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px #0006;
+  transform: translateX(-50%);
+}
+.design-switcher-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  align-items: center;
+  justify-content: center;
+}
+.design-switcher button {
+  min-width: 40px;
+  padding: 4px 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.design-switcher output {
+  min-width: 130px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+.design-switcher a {
+  text-decoration: underline;
+}
+.archive:has(~ .design-switcher) {
+  padding-bottom: 110px;
+}
+
+/* A: date line */
+.repeat-line {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.repeat-line a {
+  font-weight: 600;
+  color: var(--highlight);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.card-asked-before {
+  font: 12px / 1.6 var(--mono);
+  color: var(--highlight);
+}
+
+/* B: stacked notes */
+.repeat-notes {
+  padding-inline: clamp(0.5rem, 3vw, 1.5rem);
+  margin-top: 36px;
+}
+.repeat-notes h2 {
+  margin-bottom: 14px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.repeat-notes-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 20px;
+}
+.repeat-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 440px;
+  padding: 16px 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 3px 3px 20px 3px;
+  box-shadow: 3px 3px var(--ink);
+  transform: rotate(-0.7deg);
+}
+.repeat-note:nth-child(even) {
+  transform: rotate(0.6deg);
+}
+.repeat-note:hover {
+  box-shadow: 5px 6px var(--ink);
+}
+.repeat-note strong {
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.repeat-note-when {
+  font: 12px / 1.6 var(--mono);
+  color: var(--highlight);
+}
+html[data-design="b"] .question-card-link:has(.card-under-sheet) {
+  display: flex;
+  flex-direction: column;
+}
+html[data-design="b"]
+  .question-card-link:has(.card-under-sheet)
+  .question-card {
+  z-index: 1;
+  flex: 1;
+  height: auto;
+}
+.card-under-sheet {
+  padding: 12px 18px 5px;
+  margin: -6px -3px 0 9px;
+  font: 12px / 1.6 var(--mono);
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 0 0 20px 3px;
+  box-shadow: 4px 4px var(--ink);
+}
+
+/* C: tabs */
+.repeat-tabs {
+  /* Above the tape, which would otherwise cover the last of three tabs. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: end;
+  padding-left: 14px;
+  font: 13px var(--mono);
+}
+.repeat-tabs-label {
+  padding-bottom: 9px;
+  color: var(--muted);
+}
+.repeat-tabs div {
+  display: flex;
+  gap: 5px;
+}
+.repeat-tabs a {
+  padding: 9px 13px 8px;
+  white-space: nowrap;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 12px 9px 0 0;
+}
+.repeat-tabs a:hover {
+  color: var(--highlight);
+  text-decoration: underline;
+}
+.repeat-tabs a[aria-current] {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 10px;
+  margin-bottom: -2px;
+  font-weight: bold;
+  background: color-mix(in srgb, var(--tint) 54%, white);
+}
+@media (max-width: 520px) {
+  .repeat-tabs {
+    padding-left: 6px;
+    font-size: 12px;
+  }
+  .repeat-tabs a {
+    padding-inline: 8px;
+  }
+}
+.card-first-asked {
+  font: 12px / 1.6 var(--mono);
+  color: var(--muted);
+}
+
+/* D: compare */
+#compare-toggle {
+  padding: 5px 12px;
+  font: 13px var(--mono);
+  cursor: pointer;
+}
+#compare-toggle[aria-expanded="true"] {
+  background: #ffeb88;
+}
+#compare-toggle[aria-expanded="true"]:hover {
+  color: var(--ink);
+}
+#compare-toggle [data-open],
+#compare-toggle[aria-expanded="true"] [data-closed] {
+  display: none;
+}
+#compare-toggle[aria-expanded="true"] [data-open] {
+  display: inline;
+}
+.compare-panel {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+  margin-top: 20px;
+}
+.compare-panel[hidden] {
+  display: none;
+}
+.compare-panel section {
+  min-width: 0;
+  padding: 16px;
+  background: #ffffffb0;
+  border: 2px dashed var(--muted);
+  border-radius: 3px 3px 20px 3px;
+}
+.compare-panel section > a {
+  font: 12px / 1.6 var(--mono);
+  color: var(--highlight);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.compare-panel h2 {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.compare-panel .markdown-content {
+  padding-top: 12px;
+  margin-top: 12px;
+}
+@media (min-width: 760px) {
+  .question-reading:has(.compare-panel:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  /* Other designs hide the panel, so the text keeps the full width. */
+  html:not([data-design="d"]) .question-reading {
+    display: block !important;
+  }
+}
+html[data-design="d"] .question-card:has(.card-stamp) {
+  overflow: visible;
+}
+.card-stamp {
+  position: absolute;
+  right: 26px;
+  bottom: -11px;
+  padding: 2px 9px;
+  font: bold 11px / 1.5 var(--mono);
+  color: var(--highlight);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--surface);
+  border: 2px solid;
+  border-radius: 5px;
+  transform: rotate(-3deg);
+}
