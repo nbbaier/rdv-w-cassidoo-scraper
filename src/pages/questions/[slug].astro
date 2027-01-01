@@ -1,16 +1,13 @@
 ---
 import { getCollection, render } from "astro:content";
 import { Icon } from "astro-icon/components";
-import ComparePanel from "../../components/prototype/ComparePanel.astro";
-import DateLine from "../../components/prototype/DateLine.astro";
-import {
-  prototypeRepeats,
-  timesAsked,
-} from "../../components/prototype/repeats";
-import SheetTabs from "../../components/prototype/SheetTabs.astro";
-import StackedNotes from "../../components/prototype/StackedNotes.astro";
+import RepeatNotes from "../../components/RepeatNotes.astro";
+import relationships from "../../content/question-relationships.json" with {
+  type: "json",
+};
 import Layout from "../../layouts/Layout.astro";
 import { excerptText } from "../../lib/excerpt";
+import { indexRepeats } from "../../lib/repeats";
 import { topicLabel } from "../../lib/topic-labels";
 
 export async function getStaticPaths() {
@@ -18,7 +15,7 @@ export async function getStaticPaths() {
   questions.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
   const byId = new Map(questions.map((entry) => [entry.id, entry]));
-  const repeatIndex = prototypeRepeats(byId.keys());
+  const repeatIndex = indexRepeats(relationships.repeats, byId.keys());
 
   // biome-ignore lint/suspicious/noShadow: index is used to get the next and previous question
   return questions.map((question, index) => ({
@@ -37,8 +34,6 @@ export async function getStaticPaths() {
 
 const { question, noteIndex, prevQuestion, nextQuestion, repeats } =
   Astro.props;
-const isRepeated = repeats.length > 0;
-const group = [question, ...repeats].map(({ id }) => id).sort();
 const { Content } = await render(question);
 
 const date = new Date(question.data.date).toLocaleDateString("en-US", {
@@ -99,30 +94,8 @@ const description =
     </div>
   </nav>
 
-  {isRepeated && (
-    <div class="repeat-tabs-tint" data-note={noteIndex}>
-      <SheetTabs current={question.id} group={group} />
-    </div>
-  )}
   <article class="question-sheet" data-note={noteIndex}>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <time class="question-card-date" datetime={question.id}>{date}</time>
-      {isRepeated && (
-        <button
-          aria-controls="compare-panel"
-          aria-expanded="false"
-          class="sketch-control"
-          data-only="d"
-          id="compare-toggle"
-          type="button"
-        >
-          {timesAsked(group.length)}:{" "}
-          <span data-closed>compare the wording</span>
-          <span data-open>close</span>
-        </button>
-      )}
-    </div>
-    {isRepeated && <DateLine question={question} repeats={repeats} />}
+    <time class="question-card-date" datetime={question.id}>{date}</time>
     {title && <h1>{title}</h1>}
     {topics.length > 0 && (
       <div class="question-card-topics flex flex-wrap gap-1.5">
@@ -131,11 +104,8 @@ const description =
         ))}
       </div>
     )}
-    <div class="question-reading">
-      <div class="markdown-content">
-        <Content />
-      </div>
-      {isRepeated && <ComparePanel question={question} repeats={repeats} />}
+    <div class="markdown-content">
+      <Content />
     </div>
     <div class="question-links">
       <a href="/">← Back to all questions</a>
@@ -150,7 +120,7 @@ const description =
       >
     </div>
   </article>
-  {isRepeated && <StackedNotes question={question} repeats={repeats} />}
+  {repeats.length > 0 && <RepeatNotes question={question} repeats={repeats} />}
 </Layout>
 
 <style>

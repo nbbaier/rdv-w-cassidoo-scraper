@@ -181,7 +181,7 @@ button.sketch-control:hover {
   padding-top: 12px;
 }
 
-:is(.question-card-link, .question-sheet, .repeat-tabs-tint) {
+:is(.question-card-link, .question-sheet) {
   --tint: #ffb7d1;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -255,6 +255,22 @@ button.sketch-control:hover {
   flex-direction: column;
   height: 100%;
   padding: 22px;
+}
+
+/* Overhangs the card's bottom edge, clear of the Topics and the next tape. */
+.question-card-stamp {
+  position: absolute;
+  right: 26px;
+  bottom: -11px;
+  padding: 2px 9px;
+  font: bold 11px / 1.5 var(--mono);
+  color: var(--highlight);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--surface);
+  border: 2px solid;
+  border-radius: 5px;
+  transform: rotate(-3deg);
 }
 
 .question-card-title {

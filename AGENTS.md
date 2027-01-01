@@ -91,6 +91,10 @@ Single-step pipeline driven by Buttondown's RSS feed (see [docs/adr/0001-rss-onl
 - **Content**: Astro Content Collections, loaded from `src/content/questions/*.md`.
    - Schema (`src/content.config.ts`): `{ url: string, date: Date, number: number, title?: string, topics?: TopicId[] }`. A title is 1 to 60 characters; topics are 0 to 3 unique ids from `src/topics.ts` (`[]` records completed abstention). `number` is no longer shown anywhere; the date is the public identity.
    - Files are named by date (`YYYY-MM-DD.md`); Astro derives slugs from filenames.
+- **Repeats**: `src/content/question-relationships.json` lists groups of Questions that ask for the same computation (see [GLOSSARY.md](./GLOSSARY.md)), by date. A person approves every group.
+   - `src/lib/repeats.ts` checks the groups. An unknown date, a duplicate, a Question in two groups or a group of one fails the build, and so blocks the deploy.
+   - A question page shows the rest of its group as notes below the sheet (`RepeatNotes.astro`). On the list, every Question in a group except the first gets an "Asked before" stamp.
+   - Do not delete or rename a Question file that the JSON refers to without updating the JSON.
 - **Icons**: `astro-icon` with `@iconify-json/lucide`.
 
 ### File Structure
@@ -104,10 +108,11 @@ scraper/
   └── evaluation/      # the model comparison behind ADR 0003 (historical)
 src/
   ├── content/
+  │   ├── question-relationships.json # approved Repeat groups
   │   └── questions/   # Generated markdown (one file per newsletter)
   ├── content.config.ts
   ├── topics.ts                # Topic vocabulary and definitions, shared with the schema
-  ├── lib/                     # excerpt, lead-in removal, Topic display names (+ tests)
+  ├── lib/                     # excerpt, lead-in removal, Repeat groups, Topic display names (+ tests)
   ├── pages/
   │   ├── index.astro
   │   ├── 404.astro
@@ -118,6 +123,7 @@ src/
   ├── components/
   │   ├── QuestionsApp.astro   # list, search, filters, and the script that redraws the list
   │   ├── QuestionCard.astro   # the one copy of the card markup (list + script template)
+  │   ├── RepeatNotes.astro    # other times a Question was asked, on its page
   │   └── PageNavigation.astro # page controls, rendered above and below the list
   └── styles/
       ├── fonts.css            # @font-face rules, imported by global.css

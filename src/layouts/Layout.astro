@@ -2,9 +2,7 @@
 import caveatBrush from "@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2?url";
 import figtree from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 import Envelope from "../assets/envelope.svg";
-import DesignSwitcher from "../components/prototype/DesignSwitcher.astro";
 import "../styles/global.css";
-import "../styles/repeats-prototype.css";
 
 interface Props {
   /** Search and social description. Defaults to the site description. */
@@ -27,7 +25,7 @@ const imageUrl = new URL("/og.png", Astro.site);
 ---
 
 <!doctype html>
-<html data-card="a" data-page="a" lang="en">
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta content={description} name="description">
@@ -117,6 +115,5 @@ const imageUrl = new URL("/og.png", Astro.site);
         </p>
       </footer>
     </div>
-    {import.meta.env.DEV && <DesignSwitcher />}
   </body>
 </html>
