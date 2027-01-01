@@ -1,0 +1,93 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { excerptText } from "../lib/excerpt";
+
+interface Props {
+  question: CollectionEntry<"questions">;
+  /** The other Questions in the same Repeat group, oldest first. */
+  repeats: CollectionEntry<"questions">[];
+}
+
+const { question, repeats } = Astro.props;
+const timesAsked = repeats.length + 1;
+
+const notes = repeats.map((repeat) => ({
+  date: repeat.data.date.toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+    year: "numeric",
+  }),
+  excerpt: excerptText(repeat.body ?? ""),
+  id: repeat.id,
+  // A shared Title would only repeat the one at the top of the page.
+  title: repeat.data.title === question.data.title ? null : repeat.data.title,
+  when: repeat.id < question.id ? "Earlier" : "Later",
+}));
+---
+
+<section aria-labelledby="repeat-notes-title" class="repeat-notes">
+  <h2 id="repeat-notes-title">
+    {timesAsked === 2 ? "Asked twice" : `Asked ${timesAsked} times`}
+  </h2>
+  <div class="repeat-notes-list">
+    {notes.map(({ date, excerpt, id, title, when }) => (
+      <a class="repeat-note" href={`/questions/${id}`}>
+        <span class="repeat-note-when">
+          {when}: <time datetime={id}>{date}</time>
+        </span>
+        {title && <strong>{title}</strong>}
+        <span class="line-clamp-3">{excerpt}</span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .repeat-notes {
+    padding-inline: clamp(0.5rem, 3vw, 1.5rem);
+    margin-top: 36px;
+  }
+  .repeat-notes h2 {
+    margin-bottom: 14px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .repeat-notes-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 20px;
+  }
+  .repeat-note {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 440px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 3px 3px 20px 3px;
+    box-shadow: 3px 3px var(--ink);
+    transform: rotate(-0.7deg);
+  }
+  .repeat-note:nth-child(even) {
+    transform: rotate(0.6deg);
+  }
+  .repeat-note:hover {
+    box-shadow: 5px 6px var(--ink);
+  }
+  .repeat-note strong {
+    font-size: 16px;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .repeat-note-when {
+    font: 12px / 1.6 var(--mono);
+    color: var(--highlight);
+  }
+</style>

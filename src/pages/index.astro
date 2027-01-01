@@ -1,13 +1,23 @@
 ---
 import { getCollection } from "astro:content";
 import QuestionsApp from "../components/QuestionsApp.astro";
+import relationships from "../content/question-relationships.json" with {
+  type: "json",
+};
 import Layout from "../layouts/Layout.astro";
 import { excerptText } from "../lib/excerpt";
+import { indexRepeats } from "../lib/repeats";
 
 const questions = await getCollection("questions");
 questions.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
+const repeats = indexRepeats(
+  relationships.repeats,
+  questions.map((q) => q.id)
+);
+
 const questionsData = questions.map((q) => ({
+  askedBefore: (repeats.get(q.id)?.[0] ?? q.id) !== q.id,
   date: q.data.date.toISOString().split("T")[0],
   excerpt: excerptText(q.body ?? "").slice(0, 150),
   slug: q.id,

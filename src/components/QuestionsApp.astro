@@ -5,6 +5,8 @@ import PageNavigation from "./PageNavigation.astro";
 import QuestionCard from "./QuestionCard.astro";
 
 interface Question {
+  /** True on later Questions in a Repeat group, not on the first. */
+  askedBefore: boolean;
   date: string;
   excerpt: string;
   slug: string;
@@ -362,6 +364,10 @@ const showingRange =
     const link = card.querySelector(".question-card-link");
     link.href = `/questions/${q.slug}`;
     card.querySelector(".question-card-date").textContent = q.date;
+
+    if (!q.askedBefore) {
+      card.querySelector(".question-card-stamp").remove();
+    }
 
     // Title and Topics are optional: drop their elements when absent so an
     // unenriched Question renders exactly as it did before enrichment.

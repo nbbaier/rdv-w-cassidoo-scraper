@@ -2,6 +2,8 @@
 import { topicLabel } from "../lib/topic-labels";
 
 interface CardQuestion {
+  /** True on later Questions in a Repeat group, not on the first. */
+  askedBefore: boolean;
   date: string;
   excerpt: string;
   slug: string;
@@ -27,9 +29,10 @@ const excerptClass = {
   untitled: "excerpt-untitled",
 };
 // A real card drops the Title and Topics elements it has nothing to put in.
-// The blank card keeps both, and one empty pill, for the script to fill or
-// remove.
+// The blank card keeps both, one empty pill and the stamp, for the script to
+// fill or remove.
 const showTitle = question ? Boolean(question.title) : true;
+const showStamp = question ? question.askedBefore : true;
 const pills = question ? question.topics.map(topicLabel) : [""];
 ---
 
@@ -62,5 +65,6 @@ const pills = question ? question.topics.map(topicLabel) : [""];
         </div>
       )}
     </div>
+    {showStamp && <span class="question-card-stamp">Asked before</span>}
   </div>
 </a>
