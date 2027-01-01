@@ -1,9 +1,13 @@
 /* PROTOTYPE (#35): delete with src/components/prototype. */
 
-html:not([data-design="a"]) [data-only="a"],
-html:not([data-design="b"]) [data-only="b"],
-html:not([data-design="c"]) [data-only="c"],
-html:not([data-design="d"]) [data-only="d"] {
+html:not([data-page="a"]) [data-only="a"]:not([data-repeat]),
+html:not([data-page="b"]) [data-only="b"]:not([data-repeat]),
+html:not([data-page="c"]) [data-only="c"]:not([data-repeat]),
+html:not([data-page="d"]) [data-only="d"]:not([data-repeat]),
+html:not([data-card="a"]) [data-only="a"][data-repeat],
+html:not([data-card="b"]) [data-only="b"][data-repeat],
+html:not([data-card="c"]) [data-only="c"][data-repeat],
+html:not([data-card="d"]) [data-only="d"][data-repeat] {
   display: none !important;
 }
 
@@ -12,7 +16,10 @@ html:not([data-design="d"]) [data-only="d"] {
   position: fixed;
   bottom: 12px;
   left: 50%;
-  z-index: 100;
+  /* Above the Astro dev toolbar, which otherwise takes the clicks. */
+  z-index: 2147483647;
+  display: grid;
+  gap: 6px;
   width: max-content;
   max-width: calc(100vw - 16px);
   padding: 8px 14px;
@@ -26,27 +33,33 @@ html:not([data-design="d"]) [data-only="d"] {
 .design-switcher-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 16px;
+  gap: 4px 6px;
   align-items: center;
-  justify-content: center;
 }
 .design-switcher button {
-  min-width: 40px;
-  padding: 4px 10px;
-  font-size: 16px;
+  padding: 5px 10px;
   cursor: pointer;
+  border: 1px solid #666;
+  border-radius: 8px;
 }
-.design-switcher output {
-  min-width: 130px;
-  font-size: 14px;
+.design-switcher button:hover {
+  background: #333;
+}
+.design-switcher button[aria-pressed="true"] {
   font-weight: 700;
-  text-align: center;
+  color: #111;
+  background: #ffeb88;
+  border-color: #ffeb88;
+}
+.design-switcher-label {
+  min-width: 42px;
+  font-weight: 700;
 }
 .design-switcher a {
   text-decoration: underline;
 }
 .archive:has(~ .design-switcher) {
-  padding-bottom: 110px;
+  padding-bottom: 190px;
 }
 
 /* A: date line */
@@ -112,13 +125,11 @@ html:not([data-design="d"]) [data-only="d"] {
   font: 12px / 1.6 var(--mono);
   color: var(--highlight);
 }
-html[data-design="b"] .question-card-link:has(.card-under-sheet) {
+html[data-card="b"] .question-card-link:has(.card-under-sheet) {
   display: flex;
   flex-direction: column;
 }
-html[data-design="b"]
-  .question-card-link:has(.card-under-sheet)
-  .question-card {
+html[data-card="b"] .question-card-link:has(.card-under-sheet) .question-card {
   z-index: 1;
   flex: 1;
   height: auto;
@@ -247,11 +258,11 @@ html[data-design="b"]
     gap: 24px;
   }
   /* Other designs hide the panel, so the text keeps the full width. */
-  html:not([data-design="d"]) .question-reading {
+  html:not([data-page="d"]) .question-reading {
     display: block !important;
   }
 }
-html[data-design="d"] .question-card:has(.card-stamp) {
+html[data-card="d"] .question-card:has(.card-stamp) {
   overflow: visible;
 }
 .card-stamp {

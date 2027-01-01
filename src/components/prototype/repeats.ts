@@ -1,4 +1,4 @@
-// PROTOTYPE (#35): four ways to show Repeats, switchable with ?design=.
+// PROTOTYPE (#35): four ways to show Repeats, switchable with the dev-only picker.
 // Everything in this folder, and src/styles/repeats-prototype.css, goes away
 // once a design is chosen.
 import relationships from "../../content/question-relationships.json" with {

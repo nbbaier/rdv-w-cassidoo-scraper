@@ -1,5 +1,11 @@
 ---
-// PROTOTYPE (#35): dev-only bar for flipping between the Repeat DESIGNS.
+// PROTOTYPE (#35): dev-only picker. Page and card designs are separate choices.
+import { DESIGNS } from "./repeats";
+
+const pickers = [
+  { kind: "page", label: "Page" },
+  { kind: "card", label: "Cards" },
+];
 const samples = [
   { label: "Same title", query: "parentheses", slug: "2021-09-13" },
   { label: "Different titles", query: "hungry", slug: "2023-06-05" },
@@ -8,14 +14,26 @@ const samples = [
 ---
 
 <aside aria-label="Prototype designs" class="design-switcher">
+  {pickers.map(({ kind, label }) => (
+    <div class="design-switcher-row">
+      <span class="design-switcher-label">{label}</span>
+      {DESIGNS.map(({ id, name }) => (
+        <button
+          aria-label={`${label} design ${id.toUpperCase()}, ${name}`}
+          data-design-id={id}
+          data-kind={kind}
+          type="button"
+        >
+          {id.toUpperCase()}
+          <span class="ml-1 hidden sm:inline">{name}</span>
+        </button>
+      ))}
+    </div>
+  ))}
   <div class="design-switcher-row">
-    <button aria-label="Previous design" data-step="-1" type="button">←</button>
-    <output id="design-name"></output>
-    <button aria-label="Next design" data-step="1" type="button">→</button>
-  </div>
-  <div class="design-switcher-row">
+    <span class="design-switcher-label">View</span>
     {samples.map(({ label, query, slug }) => (
-      <span>
+      <span class="mr-2">
         {label}: <a href={`/questions/${slug}`}>page</a>
         {" · "}
         <a href={`/?sample=${query}`}>cards</a>
@@ -27,50 +45,57 @@ const samples = [
 <script>
   import { DESIGNS } from "./repeats";
 
+  type Kind = "card" | "page";
   const root = document.documentElement;
-  const nameEl = document.querySelector<HTMLOutputElement>("#design-name");
+  const params = new URLSearchParams(location.search);
+  const buttons =
+    document.querySelectorAll<HTMLButtonElement>("[data-design-id]");
 
-  function showDesign(id: string | null | undefined) {
-    const design = DESIGNS.find((item) => item.id === id) ?? DESIGNS[0];
-    root.dataset.design = design.id;
-    if (nameEl) {
-      nameEl.textContent = `${design.id.toUpperCase()} (${design.name})`;
+  function show(kind: Kind, wanted: string | null | undefined) {
+    const { id } = DESIGNS.find((item) => item.id === wanted) ?? DESIGNS[0];
+    root.dataset[kind] = id;
+    localStorage.setItem(`repeat-${kind}`, id);
+    for (const button of buttons) {
+      if (button.dataset.kind === kind) {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.designId === id)
+        );
+      }
     }
-    localStorage.setItem("repeat-design", design.id);
     const url = new URL(location.href);
-    url.searchParams.set("design", design.id);
+    url.searchParams.set(kind, id);
     history.replaceState(null, "", url);
   }
 
-  function step(by: number) {
-    const index = DESIGNS.findIndex((item) => item.id === root.dataset.design);
-    showDesign(DESIGNS[(index + by + DESIGNS.length) % DESIGNS.length].id);
+  for (const kind of ["page", "card"] as const) {
+    show(kind, params.get(kind) ?? localStorage.getItem(`repeat-${kind}`));
+  }
+  for (const button of buttons) {
+    button.addEventListener("click", () =>
+      show(button.dataset.kind as Kind, button.dataset.designId)
+    );
   }
 
-  showDesign(
-    new URLSearchParams(location.search).get("design") ??
-      localStorage.getItem("repeat-design")
-  );
-
-  for (const button of document.querySelectorAll<HTMLElement>("[data-step]")) {
-    button.addEventListener("click", () => step(Number(button.dataset.step)));
-  }
+  // The arrow keys change whichever design the current page shows.
+  const search = document.querySelector<HTMLInputElement>("#search-input");
+  const current: Kind = search ? "card" : "page";
   document.addEventListener("keydown", (event) => {
-    if (
-      (event.target as Element).closest("input, textarea, [contenteditable]")
-    ) {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const typing = (event.target as Element).closest(
+      "input, textarea, [contenteditable]"
+    );
+    if (!by || typing) {
       return;
     }
-    if (event.key === "ArrowLeft") {
-      step(-1);
-    } else if (event.key === "ArrowRight") {
-      step(1);
-    }
+    const index = DESIGNS.findIndex(
+      (item) => item.id === root.dataset[current]
+    );
+    show(current, DESIGNS[(index + by + DESIGNS.length) % DESIGNS.length].id);
   });
 
   // Cards come from the real search box, so the redrawn list gets tested too.
-  const sample = new URLSearchParams(location.search).get("sample");
-  const search = document.querySelector<HTMLInputElement>("#search-input");
+  const sample = params.get("sample");
   if (sample && search) {
     search.value = sample;
     search.dispatchEvent(new Event("input"));
